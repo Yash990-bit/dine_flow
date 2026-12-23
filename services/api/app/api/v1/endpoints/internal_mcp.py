@@ -4,7 +4,7 @@ from decimal import Decimal
 from typing import Any
 from fastapi import APIRouter, Depends, Header, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.agent.proposals import compute_payload_hash
 from app.auth.scoped_token import (
@@ -529,32 +529,22 @@ async def internal_get_restaurant_analytics(
     ctx: VerifiedInternalContext = Depends(get_verified_mcp_context),
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
-    menus_c, cats_c, items_c, avail_c, recent = await RestaurantRepository(
-        db
-    ).get_overview_counts(ctx.restaurant_id)
-    pending_jobs = int(
-        (
-            await db.execute(
-                select(func.count(MenuExtractionJob.id)).where(
-                    MenuExtractionJob.restaurant_id == ctx.restaurant_id,
-                    MenuExtractionJob.status.in_(
-                        [
-                            ExtractionJobStatus.QUEUED,
-                            ExtractionJobStatus.PROCESSING,
-                            ExtractionJobStatus.NEEDS_REVIEW,
-                        ]
-                    ),
-                )
-            )
-        ).scalar_one()
+    from app.services.analytics_service import AnalyticsService
+
+    service = AnalyticsService(db=db)
+    overview = await service.get_overview(
+        restaurant_id=ctx.restaurant_id,
+        user_id=ctx.user_id,
+        bypass_cache=True,
     )
+    _, _, _, _, recent = await RestaurantRepository(db).get_overview_counts(ctx.restaurant_id)
     return {
-        "total_menus": menus_c,
-        "total_categories": cats_c,
-        "total_items": items_c,
-        "available_items": avail_c,
-        "unavailable_items": max(0, items_c - avail_c),
-        "pending_extraction_jobs": pending_jobs,
+        "total_menus": overview.total_menus,
+        "total_categories": overview.total_categories,
+        "total_items": overview.total_items,
+        "available_items": overview.available_items,
+        "unavailable_items": overview.unavailable_items,
+        "pending_extraction_jobs": overview.jobs_requiring_review,
         "recent_items": [
             {"id": str(i.id), "name": i.name, "price": str(i.price), "currency": i.currency}
             for i in recent
@@ -568,29 +558,26 @@ async def internal_get_category_summary(
     ctx: VerifiedInternalContext = Depends(get_verified_mcp_context),
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
-    stmt = select(MenuCategory).where(MenuCategory.restaurant_id == ctx.restaurant_id)
-    if menu_id is not None:
-        stmt = stmt.where(MenuCategory.menu_id == menu_id)
-    cats = list((await db.execute(stmt.order_by(MenuCategory.display_order.asc()))).scalars().all())
+    from app.services.analytics_service import AnalyticsService
 
-    item_stmt = select(MenuItem).where(MenuItem.restaurant_id == ctx.restaurant_id)
-    if menu_id is not None:
-        item_stmt = item_stmt.where(MenuItem.menu_id == menu_id)
-    items = list((await db.execute(item_stmt)).scalars().all())
-
-    summaries = []
-    for c in cats:
-        c_items = [i for i in items if i.category_id == c.id]
-        avail = sum(1 for i in c_items if i.is_available)
-        summaries.append(
-            {
-                "category_id": str(c.id),
-                "category_name": c.name,
-                "item_count": len(c_items),
-                "available_count": avail,
-                "unavailable_count": len(c_items) - avail,
-            }
-        )
+    service = AnalyticsService(db=db)
+    cat_resp = await service.get_categories_analytics(
+        restaurant_id=ctx.restaurant_id,
+        limit=100,
+        offset=0,
+        bypass_cache=True,
+    )
+    summaries = [
+        {
+            "category_id": str(c.category_id),
+            "category_name": c.category_name,
+            "item_count": c.total_items,
+            "available_count": c.available_items,
+            "unavailable_count": c.unavailable_items,
+        }
+        for c in cat_resp.categories
+        if menu_id is None or c.menu_id == menu_id
+    ]
     return {"categories": summaries}
 
 
@@ -600,19 +587,42 @@ async def internal_get_menu_statistics(
     ctx: VerifiedInternalContext = Depends(get_verified_mcp_context),
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
-    stmt = select(MenuItem).where(MenuItem.restaurant_id == ctx.restaurant_id)
-    if menu_id is not None:
-        stmt = stmt.where(MenuItem.menu_id == menu_id)
-    items = list((await db.execute(stmt)).scalars().all())
-    prices = [i.price for i in items]
-    avail = sum(1 for i in items if i.is_available)
+    from app.repositories.analytics_repository import AnalyticsRepository
+
+    repo = AnalyticsRepository(db)
+    if menu_id is None:
+        item_counts = await repo.get_item_counts(ctx.restaurant_id)
+        price_summaries = await repo.get_price_summaries_by_currency(ctx.restaurant_id)
+        primary = price_summaries[0] if price_summaries else None
+        return {
+            "total_items": item_counts["total_items"],
+            "available_items": item_counts["available_items"],
+            "unavailable_items": item_counts["unavailable_items"],
+            "min_price": f"{primary['min_price']:.2f}" if primary and primary["min_price"] is not None else None,
+            "max_price": f"{primary['max_price']:.2f}" if primary and primary["max_price"] is not None else None,
+            "avg_price": f"{primary['avg_price']:.2f}" if primary and primary["avg_price"] is not None else None,
+        }
+
+    stmt = (
+        select(
+            func.count(MenuItem.id).label("total_items"),
+            func.coalesce(func.sum(case((MenuItem.is_available.is_(True), 1), else_=0)), 0).label("available_items"),
+            func.min(MenuItem.price).label("min_price"),
+            func.max(MenuItem.price).label("max_price"),
+            func.avg(MenuItem.price).label("avg_price"),
+        )
+        .where(MenuItem.restaurant_id == ctx.restaurant_id, MenuItem.menu_id == menu_id)
+    )
+    row = (await db.execute(stmt)).one()
+    total = int(row.total_items or 0)
+    avail = int(row.available_items or 0)
     return {
-        "total_items": len(items),
+        "total_items": total,
         "available_items": avail,
-        "unavailable_items": len(items) - avail,
-        "min_price": str(min(prices)) if prices else None,
-        "max_price": str(max(prices)) if prices else None,
-        "avg_price": str((sum(prices) / Decimal(len(prices))).quantize(Decimal("0.01"))) if prices else None,
+        "unavailable_items": max(0, total - avail),
+        "min_price": f"{float(row.min_price):.2f}" if row.min_price is not None else None,
+        "max_price": f"{float(row.max_price):.2f}" if row.max_price is not None else None,
+        "avg_price": f"{float(row.avg_price):.2f}" if row.avg_price is not None else None,
     }
 
 
@@ -622,22 +632,24 @@ async def internal_get_recent_menu_activity(
     ctx: VerifiedInternalContext = Depends(get_verified_mcp_context),
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
-    stmt = (
-        select(AuditLog)
-        .where(AuditLog.restaurant_id == ctx.restaurant_id)
-        .order_by(AuditLog.created_at.desc())
-        .limit(limit)
+    from app.services.analytics_service import AnalyticsService
+
+    service = AnalyticsService(db=db)
+    activity = await service.get_activity_analytics(
+        restaurant_id=ctx.restaurant_id,
+        limit=limit,
+        offset=0,
+        bypass_cache=True,
     )
-    logs = list((await db.execute(stmt)).scalars().all())
     return {
         "events": [
             {
-                "id": str(log.id),
-                "action": log.action,
-                "entity_type": log.entity_type,
-                "entity_id": str(log.entity_id) if log.entity_id else None,
-                "created_at": log.created_at.isoformat(),
+                "id": str(ev.event_id),
+                "action": ev.event_type,
+                "entity_type": ev.entity_type,
+                "entity_id": str(ev.entity_id) if ev.entity_id else None,
+                "created_at": ev.created_at.isoformat(),
             }
-            for log in logs
+            for ev in activity.events
         ]
     }

@@ -1,0 +1,557 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  Activity,
+  BarChart3,
+  CheckCircle2,
+  FileText,
+  RefreshCw,
+  ShieldCheck,
+  Store,
+  UtensilsCrossed,
+} from "lucide-react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { useActiveRestaurant } from "@/hooks/use-active-restaurant";
+import {
+  getActivityAnalytics,
+  getAnalyticsOverview,
+  getApprovalAnalytics,
+  getCategoryAnalytics,
+  getExtractionAnalytics,
+  getItemAnalytics,
+  getPriceDistribution,
+  type AnalyticsQueryFilters,
+} from "@/lib/analytics/api";
+import type {
+  ActivityAnalytics,
+  AnalyticsOverview,
+  ApprovalAnalytics,
+  CategoryAnalytics,
+  ExtractionAnalytics,
+  ItemAnalytics,
+  PriceDistribution,
+} from "@/types/analytics";
+
+const STATUS_COLORS = ["#0f172a", "#10b981", "#94a3b8"];
+
+export default function AnalyticsPage() {
+  const { activeRestaurant, isLoading: restLoading } = useActiveRestaurant();
+  const [menuStatus, setMenuStatus] = useState<string>("");
+  const [dateRange, setDateRange] = useState<"all" | "7d" | "30d">("all");
+  const [selectedCurrency, setSelectedCurrency] = useState<string>("");
+
+  const [overview, setOverview] = useState<AnalyticsOverview | null>(null);
+  const [categories, setCategories] = useState<CategoryAnalytics | null>(null);
+  const [items, setItems] = useState<ItemAnalytics | null>(null);
+  const [prices, setPrices] = useState<PriceDistribution | null>(null);
+  const [extractions, setExtractions] = useState<ExtractionAnalytics | null>(null);
+  const [approvals, setApprovals] = useState<ApprovalAnalytics | null>(null);
+  const [activity, setActivity] = useState<ActivityAnalytics | null>(null);
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const filters = useMemo<AnalyticsQueryFilters>(() => {
+    const f: AnalyticsQueryFilters = {};
+    if (menuStatus) f.menuStatus = menuStatus;
+    if (selectedCurrency) f.currency = selectedCurrency;
+    if (dateRange !== "all") {
+      const days = dateRange === "7d" ? 7 : 30;
+      f.startDate = new Date(Date.now() - days * 86_400_000).toISOString();
+    }
+    return f;
+  }, [menuStatus, dateRange, selectedCurrency]);
+
+  const loadAll = useCallback(
+    async (signal?: AbortSignal) => {
+      if (!activeRestaurant) return;
+      try {
+        setLoading(true);
+        setError(null);
+        const [ov, cat, it, pr, ex, ap, ac] = await Promise.all([
+          getAnalyticsOverview(activeRestaurant.id, filters, signal),
+          getCategoryAnalytics(activeRestaurant.id, filters, signal),
+          getItemAnalytics(activeRestaurant.id, filters, signal),
+          getPriceDistribution(activeRestaurant.id, filters, signal),
+          getExtractionAnalytics(activeRestaurant.id, filters, signal),
+          getApprovalAnalytics(activeRestaurant.id, filters, signal),
+          getActivityAnalytics(activeRestaurant.id, filters, signal),
+        ]);
+        if (signal?.aborted) return;
+        setOverview(ov);
+        setCategories(cat);
+        setItems(it);
+        setPrices(pr);
+        setExtractions(ex);
+        setApprovals(ap);
+        setActivity(ac);
+      } catch (err) {
+        if (!signal?.aborted) {
+          setError(
+            err instanceof Error ? err.message : "Failed to load analytics.",
+          );
+        }
+      } finally {
+        if (!signal?.aborted) setLoading(false);
+      }
+    },
+    [activeRestaurant, filters],
+  );
+
+  useEffect(() => {
+    if (!activeRestaurant) return;
+    const controller = new AbortController();
+    void loadAll(controller.signal);
+    return () => controller.abort();
+  }, [activeRestaurant, loadAll]);
+
+  if (restLoading) {
+    return (
+      <div className="mx-auto max-w-6xl space-y-4">
+        <div className="h-8 w-56 animate-pulse rounded bg-muted" />
+        <div className="grid gap-4 md:grid-cols-4">
+          {[1, 2, 3, 4].map((n) => (
+            <div key={n} className="h-28 animate-pulse rounded-lg bg-muted" />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (!activeRestaurant) {
+    return (
+      <Card className="mx-auto max-w-xl">
+        <CardHeader>
+          <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-md bg-primary/10 text-primary">
+            <Store className="h-5 w-5" />
+          </div>
+          <CardTitle>Select or create a restaurant</CardTitle>
+          <CardDescription>
+            Analytics are scoped to your active restaurant. Create or select a
+            restaurant to inspect operational metrics.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Link href="/onboarding">
+            <Button>Onboard restaurant</Button>
+          </Link>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const menuStatusChartData = overview
+    ? [
+        { name: "Draft", value: overview.draft_menus },
+        { name: "Published", value: overview.published_menus },
+        { name: "Archived", value: overview.archived_menus },
+      ].filter((d) => d.value > 0)
+    : [];
+
+  const categoryChartData =
+    categories?.categories.slice(0, 10).map((c) => ({
+      name: c.category_name,
+      available: c.available_items,
+      unavailable: c.unavailable_items,
+    })) ?? [];
+
+  const availableCurrencies = prices?.summaries.map((s) => s.currency) ?? [];
+  const activeCurrency =
+    selectedCurrency || availableCurrencies[0] || activeRestaurant.currency;
+  const priceBucketData =
+    prices?.buckets
+      .filter((b) => b.currency === activeCurrency)
+      .map((b) => ({
+        bucket: b.bucket_label,
+        count: b.item_count,
+      })) ?? [];
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-semibold tracking-tight">
+              Operational Analytics
+            </h1>
+            {overview?.meta.cache_hit && (
+              <Badge variant="secondary">Cached</Badge>
+            )}
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Database-backed menu, AI extraction, and approval metrics for{" "}
+            <span className="font-medium text-foreground">
+              {activeRestaurant.name}
+            </span>
+            .
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="Date range filter"
+            value={dateRange}
+            onChange={(e) =>
+              setDateRange(e.target.value as "all" | "7d" | "30d")
+            }
+            className="h-9 rounded-md border bg-background px-3 text-sm"
+          >
+            <option value="all">All time</option>
+            <option value="7d">Last 7 days</option>
+            <option value="30d">Last 30 days</option>
+          </select>
+
+          <select
+            aria-label="Menu status filter"
+            value={menuStatus}
+            onChange={(e) => setMenuStatus(e.target.value)}
+            className="h-9 rounded-md border bg-background px-3 text-sm"
+          >
+            <option value="">All menu statuses</option>
+            <option value="DRAFT">Draft</option>
+            <option value="PUBLISHED">Published</option>
+            <option value="ARCHIVED">Archived</option>
+          </select>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void loadAll()}
+            disabled={loading}
+          >
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+            Refresh
+          </Button>
+        </div>
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+        >
+          {error}
+        </div>
+      )}
+
+      {/* Top KPI Cards */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardDescription className="flex items-center justify-between">
+              <span>Menus</span>
+              <UtensilsCrossed className="h-4 w-4 text-muted-foreground" />
+            </CardDescription>
+            <CardTitle className="text-3xl">
+              {overview?.total_menus ?? 0}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="text-xs text-muted-foreground">
+            {overview?.published_menus ?? 0} published &middot;{" "}
+            {overview?.draft_menus ?? 0} draft &middot; avg{" "}
+            {overview?.average_items_per_menu ?? 0} items/menu
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardDescription className="flex items-center justify-between">
+              <span>Menu Items</span>
+              <BarChart3 className="h-4 w-4 text-muted-foreground" />
+            </CardDescription>
+            <CardTitle className="text-3xl">
+              {overview?.total_items ?? 0}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="text-xs text-muted-foreground">
+            {overview?.available_items ?? 0} available &middot;{" "}
+            {overview?.unavailable_items ?? 0} unavailable &middot;{" "}
+            {overview?.items_without_description ?? 0} missing desc
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardDescription className="flex items-center justify-between">
+              <span>AI Extractions</span>
+              <FileText className="h-4 w-4 text-muted-foreground" />
+            </CardDescription>
+            <CardTitle className="text-3xl">
+              {extractions?.total_jobs ?? 0}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="text-xs text-muted-foreground">
+            {extractions?.completed_jobs ?? 0} completed &middot;{" "}
+            {extractions?.needs_review_jobs ?? 0} needs review &middot;{" "}
+            {extractions?.failed_jobs ?? 0} failed
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardDescription className="flex items-center justify-between">
+              <span>Approvals</span>
+              <ShieldCheck className="h-4 w-4 text-muted-foreground" />
+            </CardDescription>
+            <CardTitle className="text-3xl">
+              {approvals?.total_requests ?? 0}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="text-xs text-muted-foreground">
+            {approvals?.pending_requests ?? 0} pending &middot;{" "}
+            {approvals?.executed_operations ?? 0} executed &middot;{" "}
+            {approvals?.rejected_requests ?? 0} rejected
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Charts Row 1 */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="text-base">
+              Category Item Distribution
+            </CardTitle>
+            <CardDescription>
+              Top categories by available vs. unavailable items (
+              {categories?.total_categories ?? 0} total categories).
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="h-72">
+            {categoryChartData.length === 0 ? (
+              <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                No category data available for the selected filters.
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={categoryChartData}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="name" fontSize={12} tickLine={false} />
+                  <YAxis allowDecimals={false} fontSize={12} tickLine={false} />
+                  <Tooltip />
+                  <Bar
+                    dataKey="available"
+                    stackId="a"
+                    fill="#10b981"
+                    name="Available"
+                    radius={[0, 0, 0, 0]}
+                  />
+                  <Bar
+                    dataKey="unavailable"
+                    stackId="a"
+                    fill="#94a3b8"
+                    name="Unavailable"
+                    radius={[4, 4, 0, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Menu Lifecycle Status</CardTitle>
+            <CardDescription>
+              Breakdown across Draft, Published, and Archived menus.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="h-72">
+            {menuStatusChartData.length === 0 ? (
+              <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                No menus found.
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={menuStatusChartData}
+                    dataKey="value"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={55}
+                    outerRadius={85}
+                    paddingAngle={3}
+                  >
+                    {menuStatusChartData.map((_, idx) => (
+                      <Cell
+                        key={idx}
+                        fill={STATUS_COLORS[idx % STATUS_COLORS.length]}
+                      />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Charts Row 2: Price Distribution (Currency-separated) & Item Quality */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <div>
+              <CardTitle className="text-base">
+                Price Distribution ({activeCurrency})
+              </CardTitle>
+              <CardDescription>
+                Separated strictly by currency to avoid cross-currency mixing.
+              </CardDescription>
+            </div>
+            {availableCurrencies.length > 1 && (
+              <select
+                aria-label="Currency filter"
+                value={activeCurrency}
+                onChange={(e) => setSelectedCurrency(e.target.value)}
+                className="h-8 rounded-md border bg-background px-2 text-xs"
+              >
+                {availableCurrencies.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            )}
+          </CardHeader>
+          <CardContent className="h-64">
+            {priceBucketData.length === 0 ? (
+              <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                No priced items in {activeCurrency}.
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={priceBucketData}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="bucket" fontSize={12} tickLine={false} />
+                  <YAxis allowDecimals={false} fontSize={12} tickLine={false} />
+                  <Tooltip />
+                  <Bar
+                    dataKey="count"
+                    fill="#0f172a"
+                    name="Items"
+                    radius={[4, 4, 0, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">
+              Data Completeness &amp; Dietary Breakdown
+            </CardTitle>
+            <CardDescription>
+              Availability rate: {items?.availability_rate_percent ?? 0}%
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-2 gap-3 text-sm">
+              <div className="rounded-md border p-3">
+                <p className="text-xs text-muted-foreground">
+                  Missing descriptions
+                </p>
+                <p className="mt-1 text-xl font-semibold">
+                  {items?.items_without_description ?? 0}
+                </p>
+              </div>
+              <div className="rounded-md border p-3">
+                <p className="text-xs text-muted-foreground">
+                  Missing/invalid prices
+                </p>
+                <p className="mt-1 text-xl font-semibold">
+                  {items?.items_missing_or_invalid_price ?? 0}
+                </p>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                Dietary labels
+              </p>
+              {items?.dietary_breakdown.length ? (
+                <div className="flex flex-wrap gap-2">
+                  {items.dietary_breakdown.map((d) => (
+                    <Badge key={d.dietary_label} variant="outline">
+                      {d.dietary_label}: {d.item_count}
+                    </Badge>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  No items recorded yet.
+                </p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Recent Operational Activity */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="text-base">
+                Recent Operational Activity
+              </CardTitle>
+              <CardDescription>
+                Latest database-recorded menu, extraction, and approval events.
+              </CardDescription>
+            </div>
+            <Activity className="h-4 w-4 text-muted-foreground" />
+          </div>
+        </CardHeader>
+        <CardContent>
+          {!activity || activity.events.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              No operational events recorded yet.
+            </p>
+          ) : (
+            <div className="divide-y">
+              {activity.events.slice(0, 10).map((ev) => (
+                <div
+                  key={ev.event_id}
+                  className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm"
+                >
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
+                    <span className="font-medium">{ev.summary}</span>
+                  </div>
+                  <span className="text-xs text-muted-foreground">
+                    {new Date(ev.created_at).toLocaleString()}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

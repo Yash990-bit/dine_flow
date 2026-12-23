@@ -3,6 +3,7 @@ import uuid
 from datetime import datetime, timezone
 from langgraph.types import Command
 from sqlalchemy.ext.asyncio import AsyncSession
+from app.cache.invalidation import invalidate_restaurant_analytics
 from app.agent.checkpointer import open_checkpointer
 from app.agent.graph import build_restaurant_agent_graph
 from app.agent.mcp_client import DineFlowMCPClient
@@ -140,8 +141,9 @@ class ApprovalService:
             metadata={"reason": payload.reason} if payload.reason else {},
         )
         await self.db.commit()
-
-        # Resume the paused LangGraph thread using server-side Command(resume=...)
+        await invalidate_restaurant_analytics(
+            restaurant_id, sections=["overview", "approvals", "activity"]
+        )
         conv = await self.agent_repo.get_conversation(
             restaurant_id, approval.requester_user_id, approval.conversation_id
         )
@@ -183,6 +185,7 @@ class ApprovalService:
             execution.final_summary = final_state.get("response", "")
             execution.completed_at = datetime.now(timezone.utc)
             await self.db.commit()
+            await invalidate_restaurant_analytics(restaurant_id)
 
         refreshed = await self.approval_repo.get_by_id(restaurant_id, approval_id)
         return ApprovalDecisionResponse(

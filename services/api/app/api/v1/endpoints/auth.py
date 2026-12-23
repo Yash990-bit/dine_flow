@@ -1,5 +1,5 @@
 import redis.asyncio as aioredis
-from fastapi import APIRouter, Cookie, Depends, Response, status
+from fastapi import APIRouter, Depends, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth.dependencies import get_current_user
 from app.core.config import Settings, get_settings
@@ -51,6 +51,7 @@ async def register(
 @router.post("/login", response_model=UserResponse)
 async def login(
     payload: LoginRequest,
+    request: Request,
     response: Response,
     db: AsyncSession = Depends(get_db),
     redis: aioredis.Redis = Depends(get_redis),
@@ -62,6 +63,9 @@ async def login(
         audit_repo=AuditRepository(db),
         session_service=SessionService(SessionRepository(redis), settings),
     )
+    prior_cookie = request.cookies.get(settings.session_cookie_name)
+    if prior_cookie:
+        await auth_service.logout(prior_cookie)
     user, token = await auth_service.login(payload)
     _set_session_cookie(response, token, settings)
     return UserResponse.model_validate(user)
@@ -69,11 +73,11 @@ async def login(
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 async def logout(
+    request: Request,
     response: Response,
     db: AsyncSession = Depends(get_db),
     redis: aioredis.Redis = Depends(get_redis),
     settings: Settings = Depends(get_settings),
-    session_cookie: str | None = Cookie(default=None, alias="dineflow_session"),
 ) -> None:
     auth_service = AuthService(
         db=db,
@@ -81,6 +85,7 @@ async def logout(
         audit_repo=AuditRepository(db),
         session_service=SessionService(SessionRepository(redis), settings),
     )
+    session_cookie = request.cookies.get(settings.session_cookie_name)
     await auth_service.logout(session_cookie)
     response.delete_cookie(key=settings.session_cookie_name, path="/")
 

@@ -3,6 +3,7 @@ import re
 import secrets
 import uuid
 from sqlalchemy.ext.asyncio import AsyncSession
+from app.cache.invalidation import invalidate_restaurant_analytics
 from app.core.exceptions import NotFoundError
 from app.models.restaurant import MembershipRole, Restaurant
 from app.repositories.audit_repository import AuditRepository
@@ -71,6 +72,7 @@ class RestaurantService:
             metadata={"name": restaurant.name, "currency": restaurant.currency},
         )
         await self.db.commit()
+        await invalidate_restaurant_analytics(restaurant.id)
         await self.db.refresh(restaurant)
         resp = RestaurantResponse.model_validate(restaurant)
         resp.role = MembershipRole.OWNER
@@ -143,6 +145,7 @@ class RestaurantService:
             metadata={"updated_fields": sorted(updates.keys())},
         )
         await self.db.commit()
+        await invalidate_restaurant_analytics(restaurant.id)
         await self.db.refresh(restaurant)
         resp = RestaurantResponse.model_validate(restaurant)
         resp.role = MembershipRole.OWNER

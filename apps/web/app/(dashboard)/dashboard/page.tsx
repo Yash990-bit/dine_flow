@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Plus, Store, UtensilsCrossed } from "lucide-react";
+import { Plus, Store, UtensilsCrossed, BarChart3 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -104,6 +104,12 @@ export default function DashboardPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <Link href="/analytics">
+            <Button variant="outline" size="sm">
+              <BarChart3 className="h-4 w-4" />
+              Analytics
+            </Button>
+          </Link>
           <Link href="/menus">
             <Button variant="outline" size="sm">
               <UtensilsCrossed className="h-4 w-4" />

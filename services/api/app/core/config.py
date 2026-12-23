@@ -52,6 +52,15 @@ class Settings(BaseSettings):
     langgraph_checkpointer_backend: str = "memory"
     approval_expiry_minutes: int = 30
 
+    # Analytics & Redis Caching (Phase 8)
+    analytics_cache_enabled: bool = True
+    analytics_cache_ttl_overview_seconds: int = 30
+    analytics_cache_ttl_menu_seconds: int = 30
+    analytics_cache_ttl_category_seconds: int = 60
+    analytics_cache_ttl_extraction_seconds: int = 15
+    analytics_cache_ttl_approval_seconds: int = 10
+    analytics_cache_lock_timeout_seconds: int = 5
+
     @field_validator("mcp_allowed_origins", mode="before")
     @classmethod
     def parse_mcp_origins(cls, value: str | list[str]) -> list[str]:

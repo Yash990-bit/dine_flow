@@ -5,6 +5,7 @@ from collections.abc import Awaitable, Callable
 from datetime import datetime, timezone
 from pathlib import Path
 from sqlalchemy.ext.asyncio import AsyncSession
+from app.cache.invalidation import invalidate_restaurant_analytics
 from app.ai.prompts.menu_extraction import PROMPT_VERSION
 from app.ai.providers.groq_provider import GroqProvider
 from app.ai.schemas.extraction import ExtractedMenuDocument
@@ -161,6 +162,9 @@ class ExtractionJobService:
             metadata={"page_count": job.page_count, "batch_count": job.batch_count},
         )
         await self.db.commit()
+        await invalidate_restaurant_analytics(
+            restaurant_id, sections=["overview", "extractions", "activity"]
+        )
 
         if enqueue_fn is not None:
             await enqueue_fn(job.id)
@@ -185,6 +189,9 @@ class ExtractionJobService:
         job.error_code = None
         job.error_message = None
         await self.db.commit()
+        await invalidate_restaurant_analytics(
+            job.restaurant_id, sections=["overview", "extractions"]
+        )
 
         restaurant = await self.restaurant_repo.get_by_id(job.restaurant_id)
         restaurant_name = restaurant.name if restaurant else None
@@ -246,6 +253,9 @@ class ExtractionJobService:
                 job.result.needs_review_count = needs_review_count
 
         await self.db.commit()
+        await invalidate_restaurant_analytics(
+            job.restaurant_id, sections=["overview", "extractions", "activity"]
+        )
         refreshed = await self.extraction_repo.get_job(job.restaurant_id, job.id)
         logger.info(
             "extraction_job_finished job_id=%s restaurant_id=%s status=%s batches=%s/%s",
@@ -320,6 +330,9 @@ class ExtractionJobService:
             metadata={"retry_count": job.retry_count},
         )
         await self.db.commit()
+        await invalidate_restaurant_analytics(
+            restaurant_id, sections=["overview", "extractions", "activity"]
+        )
 
         if enqueue_fn is not None:
             await enqueue_fn(job.id)
@@ -355,6 +368,9 @@ class ExtractionJobService:
             metadata={"item_count": item_count, "needs_review_count": needs_review_count},
         )
         await self.db.commit()
+        await invalidate_restaurant_analytics(
+            restaurant_id, sections=["overview", "extractions", "activity"]
+        )
         refreshed = await self.extraction_repo.get_job(restaurant_id, job.id)
         return ExtractionJobResponse.model_validate(refreshed)
 
@@ -471,6 +487,7 @@ class ExtractionJobService:
             },
         )
         await self.db.commit()
+        await invalidate_restaurant_analytics(restaurant_id)
 
         return ExtractionCommitResponse(
             job_id=job.id,

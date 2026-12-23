@@ -3,9 +3,24 @@ import fakeredis.aioredis
 import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from app.core.config import get_settings
 from app.database.base import Base
 from app.database.session import get_db, get_redis
 from app.main import create_app
+from app.middleware.rate_limit import reset_rate_limit_fallback
+
+
+@pytest.fixture(autouse=True)
+def _isolate_rate_limits():
+    settings = get_settings()
+    prev_env = settings.app_env
+    settings.app_env = "test"
+    reset_rate_limit_fallback()
+    try:
+        yield
+    finally:
+        settings.app_env = prev_env
+        reset_rate_limit_fallback()
 
 
 @pytest.fixture

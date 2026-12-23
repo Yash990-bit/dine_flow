@@ -1,4 +1,5 @@
 import hashlib
+import hmac
 import secrets
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
@@ -22,4 +23,8 @@ def generate_session_token() -> str:
 
 
 def hash_session_token(token: str, secret: str) -> str:
-    return hashlib.sha256(f"{secret}:{token}".encode("utf-8")).hexdigest()
+    return hmac.new(
+        secret.encode("utf-8"),
+        token.encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()

@@ -1,6 +1,7 @@
 import math
 import uuid
 from sqlalchemy.ext.asyncio import AsyncSession
+from app.cache.invalidation import invalidate_restaurant_analytics
 from app.core.exceptions import ConflictError, NotFoundError
 from app.models.menu import (
     Menu,
@@ -69,6 +70,7 @@ class MenuService:
             metadata={"name": menu.name, "status": menu.status.value},
         )
         await self.db.commit()
+        await invalidate_restaurant_analytics(restaurant_id)
         await self.db.refresh(menu)
         return MenuResponse.model_validate(menu)
 
@@ -146,6 +148,7 @@ class MenuService:
             metadata={"updated_fields": sorted(updates.keys())},
         )
         await self.db.commit()
+        await invalidate_restaurant_analytics(restaurant_id)
         await self.db.refresh(menu)
         return MenuResponse.model_validate(menu)
 
@@ -170,6 +173,7 @@ class MenuService:
             entity_id=menu.id,
         )
         await self.db.commit()
+        await invalidate_restaurant_analytics(restaurant_id)
 
     # ---------- Categories ----------
     async def create_category(
@@ -205,6 +209,7 @@ class MenuService:
             metadata={"menu_id": str(menu_id), "name": category.name},
         )
         await self.db.commit()
+        await invalidate_restaurant_analytics(restaurant_id)
         await self.db.refresh(category)
         return CategoryResponse.model_validate(category)
 
@@ -252,6 +257,7 @@ class MenuService:
             metadata={"updated_fields": sorted(updates.keys())},
         )
         await self.db.commit()
+        await invalidate_restaurant_analytics(restaurant_id)
         await self.db.refresh(category)
         return CategoryResponse.model_validate(category)
 
@@ -278,6 +284,7 @@ class MenuService:
             entity_id=menu_id,
         )
         await self.db.commit()
+        await invalidate_restaurant_analytics(restaurant_id)
         reordered = await self.menu_repo.list_categories(restaurant_id, menu_id)
         return [CategoryResponse.model_validate(c) for c in reordered]
 
@@ -301,6 +308,7 @@ class MenuService:
             entity_id=category_id,
         )
         await self.db.commit()
+        await invalidate_restaurant_analytics(restaurant_id)
 
     # ---------- Items ----------
     async def create_item(
@@ -345,6 +353,7 @@ class MenuService:
             metadata={"name": item.name, "price": str(item.price), "currency": item.currency},
         )
         await self.db.commit()
+        await invalidate_restaurant_analytics(restaurant_id)
         created = await self.menu_repo.get_item(restaurant_id, menu_id, item.id)
         return ItemResponse.model_validate(created)
 
@@ -441,6 +450,7 @@ class MenuService:
             metadata={"updated_fields": sorted(updates.keys())},
         )
         await self.db.commit()
+        await invalidate_restaurant_analytics(restaurant_id)
         updated = await self.menu_repo.get_item(restaurant_id, menu_id, item.id)
         return ItemResponse.model_validate(updated)
 
@@ -466,6 +476,7 @@ class MenuService:
             metadata={"is_available": is_available},
         )
         await self.db.commit()
+        await invalidate_restaurant_analytics(restaurant_id)
         updated = await self.menu_repo.get_item(restaurant_id, menu_id, item.id)
         return ItemResponse.model_validate(updated)
 
@@ -489,6 +500,7 @@ class MenuService:
             entity_id=item_id,
         )
         await self.db.commit()
+        await invalidate_restaurant_analytics(restaurant_id)
 
     # ---------- Variants ----------
     async def create_variant(
@@ -526,6 +538,7 @@ class MenuService:
             metadata={"menu_item_id": str(item.id), "name": variant.name, "price": str(variant.price)},
         )
         await self.db.commit()
+        await invalidate_restaurant_analytics(restaurant_id)
         await self.db.refresh(variant)
         return VariantResponse.model_validate(variant)
 
@@ -559,6 +572,7 @@ class MenuService:
             metadata={"updated_fields": sorted(updates.keys())},
         )
         await self.db.commit()
+        await invalidate_restaurant_analytics(restaurant_id)
         await self.db.refresh(variant)
         return VariantResponse.model_validate(variant)
 
@@ -587,3 +601,4 @@ class MenuService:
             entity_id=variant_id,
         )
         await self.db.commit()
+        await invalidate_restaurant_analytics(restaurant_id)

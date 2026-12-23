@@ -37,6 +37,7 @@ class Menu(Base, TimestampMixin):
     __table_args__ = (
         UniqueConstraint("restaurant_id", "name", name="uq_menu_restaurant_name"),
         Index("ix_menus_restaurant_status_order", "restaurant_id", "status", "sort_order"),
+        Index("ix_menus_restaurant_status_created", "restaurant_id", "status", "created_at"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -102,6 +103,9 @@ class MenuItem(Base, TimestampMixin):
         Index("ix_menu_items_restaurant_available", "restaurant_id", "is_available"),
         Index("ix_menu_items_restaurant_updated", "restaurant_id", "updated_at"),
         Index("ix_menu_items_menu_cat_order", "menu_id", "category_id", "display_order"),
+        Index("ix_menu_items_restaurant_menu_cat", "restaurant_id", "menu_id", "category_id"),
+        Index("ix_menu_items_restaurant_currency_price", "restaurant_id", "currency", "price"),
+        Index("ix_menu_items_restaurant_created", "restaurant_id", "created_at"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)

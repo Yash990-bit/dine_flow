@@ -196,6 +196,7 @@ class MenuRepository:
             (
                 await self.db.execute(
                     stmt.options(selectinload(MenuItem.variants))
+                    .execution_options(populate_existing=True)
                     .order_by(order_expr, MenuItem.created_at.asc())
                     .offset(offset)
                     .limit(limit)

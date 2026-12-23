@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  BarChart3,
   Bot,
   CheckSquare,
   FileText,
@@ -32,6 +33,7 @@ interface AppShellProps {
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+  { href: "/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/restaurants", label: "Restaurants", icon: Store },
   { href: "/menus", label: "Menus", icon: UtensilsCrossed },
   { href: "/menus/import", label: "AI Import", icon: ScanLine },
