@@ -63,16 +63,14 @@ export function AppShell({ auth, children }: AppShellProps) {
   }
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between p-4">
+    <div className="flex h-full flex-col justify-between bg-secondary/45 p-4">
       <div className="space-y-6">
         <div className="flex items-center justify-between px-2">
           <Link href="/dashboard" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-sm font-bold text-primary-foreground">
-              DF
-            </div>
+            <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
             <div>
               <p className="text-sm font-semibold tracking-tight">DineFlow AI</p>
-              <p className="text-[11px] text-muted-foreground">Restaurant OS</p>
+              <p className="text-xs text-muted-foreground">Restaurant OS</p>
             </div>
           </Link>
           <button
@@ -81,21 +79,21 @@ export function AppShell({ auth, children }: AppShellProps) {
             onClick={() => setMobileOpen(false)}
             aria-label="Close navigation"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" strokeWidth={1.5} />
           </button>
         </div>
 
-        <div className="space-y-1.5 px-1">
+        <div className="space-y-2 px-1">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-              Active Restaurant
+            <span className="text-xs font-medium text-muted-foreground">
+              Active restaurant
             </span>
             <Link
               href="/onboarding"
               className="text-xs font-medium text-primary hover:underline"
               title="Add restaurant"
             >
-              <Plus className="inline h-3.5 w-3.5" /> New
+              <Plus className="inline h-3.5 w-3.5" strokeWidth={1.5} /> New
             </Link>
           </div>
           {restaurants.length > 0 ? (
@@ -132,14 +130,19 @@ export function AppShell({ auth, children }: AppShellProps) {
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                  "flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-colors",
                   isCurrent
-                    ? "bg-primary/10 text-primary"
-                    : "text-foreground hover:bg-accent",
+                    ? "border border-border/80 bg-background text-foreground shadow-sm"
+                    : "border border-transparent text-muted-foreground hover:bg-accent hover:text-foreground",
                 )}
               >
-                <Icon className="h-4 w-4" />
-                {item.label}
+                <span className="flex items-center gap-2.5">
+                  <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                  {item.label}
+                </span>
+                {isCurrent && (
+                  <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
+                )}
               </Link>
             );
           })}

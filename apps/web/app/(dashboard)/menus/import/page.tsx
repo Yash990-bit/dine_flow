@@ -231,8 +231,8 @@ export default function MenuImportPage() {
 
           {selected.length > 0 && (
             <div className="space-y-2">
-              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                Selected Files ({selected.length})
+              <p className="text-xs font-medium text-muted-foreground">
+                Selected files ({selected.length})
               </p>
               <div className="divide-y rounded-md border">
                 {selected.map((item, idx) => (

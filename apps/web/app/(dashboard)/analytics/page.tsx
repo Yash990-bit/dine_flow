@@ -54,7 +54,7 @@ import type {
   PriceDistribution,
 } from "@/types/analytics";
 
-const STATUS_COLORS = ["#0f172a", "#10b981", "#94a3b8"];
+const STATUS_COLORS = ["#d97706", "#15803d", "#78716c"];
 
 export default function AnalyticsPage() {
   const { activeRestaurant, isLoading: restLoading } = useActiveRestaurant();
@@ -205,7 +205,6 @@ export default function AnalyticsPage() {
             <span className="font-medium text-foreground">
               {activeRestaurant.name}
             </span>
-            .
           </p>
         </div>
 
@@ -264,7 +263,7 @@ export default function AnalyticsPage() {
               <span>Menus</span>
               <UtensilsCrossed className="h-4 w-4 text-muted-foreground" />
             </CardDescription>
-            <CardTitle className="text-3xl">
+            <CardTitle className="text-3xl font-semibold tabular-nums">
               {overview?.total_menus ?? 0}
             </CardTitle>
           </CardHeader>
@@ -281,7 +280,7 @@ export default function AnalyticsPage() {
               <span>Menu Items</span>
               <BarChart3 className="h-4 w-4 text-muted-foreground" />
             </CardDescription>
-            <CardTitle className="text-3xl">
+            <CardTitle className="text-3xl font-semibold tabular-nums">
               {overview?.total_items ?? 0}
             </CardTitle>
           </CardHeader>
@@ -298,7 +297,7 @@ export default function AnalyticsPage() {
               <span>AI Extractions</span>
               <FileText className="h-4 w-4 text-muted-foreground" />
             </CardDescription>
-            <CardTitle className="text-3xl">
+            <CardTitle className="text-3xl font-semibold tabular-nums">
               {extractions?.total_jobs ?? 0}
             </CardTitle>
           </CardHeader>
@@ -315,7 +314,7 @@ export default function AnalyticsPage() {
               <span>Approvals</span>
               <ShieldCheck className="h-4 w-4 text-muted-foreground" />
             </CardDescription>
-            <CardTitle className="text-3xl">
+            <CardTitle className="text-3xl font-semibold tabular-nums">
               {approvals?.total_requests ?? 0}
             </CardTitle>
           </CardHeader>
@@ -354,14 +353,14 @@ export default function AnalyticsPage() {
                   <Bar
                     dataKey="available"
                     stackId="a"
-                    fill="#10b981"
+                    fill="#15803d"
                     name="Available"
                     radius={[0, 0, 0, 0]}
                   />
                   <Bar
                     dataKey="unavailable"
                     stackId="a"
-                    fill="#94a3b8"
+                    fill="#a8a29e"
                     name="Unavailable"
                     radius={[4, 4, 0, 0]}
                   />
@@ -452,7 +451,7 @@ export default function AnalyticsPage() {
                   <Tooltip />
                   <Bar
                     dataKey="count"
-                    fill="#0f172a"
+                    fill="#c2410c"
                     name="Items"
                     radius={[4, 4, 0, 0]}
                   />
@@ -491,7 +490,7 @@ export default function AnalyticsPage() {
               </div>
             </div>
             <div className="space-y-2">
-              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <p className="text-xs font-medium text-muted-foreground">
                 Dietary labels
               </p>
               {items?.dietary_breakdown.length ? (

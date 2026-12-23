@@ -19,11 +19,6 @@ flowchart LR
     MCP -->|Internal API + ApprovalGrant| API
 ```
 
-## Documentation
-- **Architecture**: [Product Requirements](docs/PRODUCT_REQUIREMENTS.md) · [System Architecture](docs/SYSTEM_ARCHITECTURE.md) · [Database Design](docs/DATABASE_DESIGN.md) · [Agent & MCP Design](docs/AGENT_AND_MCP_DESIGN.md) · [Implementation Roadmap](docs/IMPLEMENTATION_ROADMAP.md)
-- **Phases**: [Phase 3](docs/PHASE_3_IMPLEMENTATION.md) · [Phase 4](docs/PHASE_4_IMPLEMENTATION.md) · [Phase 5](docs/PHASE_5_IMPLEMENTATION.md) · [Phase 6](docs/PHASE_6_IMPLEMENTATION.md) · [Phase 7](docs/PHASE_7_IMPLEMENTATION.md) · [Phase 8](docs/PHASE_8_IMPLEMENTATION.md) · [Phase 9](docs/PHASE_9_IMPLEMENTATION.md) · [Phase 10](docs/PHASE_10_IMPLEMENTATION.md)
-- **Security & Operations**: [Security Threat Model](docs/SECURITY_THREAT_MODEL.md) · [Security Hardening](docs/SECURITY_HARDENING.md) · [Production Deployment](docs/PRODUCTION_DEPLOYMENT.md) · [Operations Runbook](docs/OPERATIONS_RUNBOOK.md)
-
 ## Implemented Capabilities (Phases 1–10)
 - **Authentication & RBAC**: Argon2id password hashing, HMAC-SHA256 Redis sessions, session rotation on login, and `OWNER` / `MANAGER` / `STAFF` role enforcement.
 - **Multi-Tenant Restaurant & Menu Management**: Restaurant onboarding, active restaurant switcher, `DRAFT`/`PUBLISHED`/`ARCHIVED` menus, categories, items, variants, and audit logs.
@@ -54,7 +49,7 @@ flowchart LR
    ```
 
 ## Production Docker Compose
-Validate and deploy using `docker-compose.prod.yml` (see [Production Deployment](docs/PRODUCTION_DEPLOYMENT.md) and [Operations Runbook](docs/OPERATIONS_RUNBOOK.md)):
+Validate and deploy using `docker-compose.prod.yml`:
 ```bash
 docker compose -f docker-compose.prod.yml config --quiet
 docker compose -f docker-compose.prod.yml run --rm migrate

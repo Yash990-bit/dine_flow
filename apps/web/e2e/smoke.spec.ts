@@ -21,7 +21,7 @@ test("DineFlow AI live browser E2E journey", async ({ page }) => {
 
   // 3. Navigate to Menus, Analytics, Approvals, and Assistant History without runtime errors
   await page.goto("/menus");
-  await expect(page.getByRole("heading", { name: /Menus/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Menus", exact: true })).toBeVisible();
 
   await page.goto("/analytics");
   await expect(page.getByRole("heading", { name: /Operational Analytics/i })).toBeVisible();
