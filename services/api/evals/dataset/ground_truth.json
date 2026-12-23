@@ -1,0 +1,60 @@
+[
+  {
+    "id": "sample_printed_inr",
+    "style": "printed_restaurant_menu",
+    "currency": "INR",
+    "expected": {
+      "menu_name": "Lunch Menu",
+      "currency": "INR",
+      "categories": [
+        {
+          "name": "Starters",
+          "page_number": 1,
+          "items": [
+            {
+              "name": "Paneer Tikka",
+              "description": null,
+              "price": "220.00",
+              "currency": "INR",
+              "dietary_label": "vegetarian",
+              "variants": [],
+              "page_number": 1,
+              "needs_review": false,
+              "review_flags": []
+            }
+          ]
+        }
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "id": "sample_missing_price_usd",
+    "style": "low_quality_photograph",
+    "currency": "USD",
+    "expected": {
+      "menu_name": "Dinner Specials",
+      "currency": "USD",
+      "categories": [
+        {
+          "name": "Mains",
+          "page_number": 1,
+          "items": [
+            {
+              "name": "Grilled Salmon",
+              "description": "Lemon herb butter",
+              "price": null,
+              "currency": "USD",
+              "dietary_label": "non_vegetarian",
+              "variants": [],
+              "page_number": 1,
+              "needs_review": true,
+              "review_flags": ["PRICE_UNREADABLE"]
+            }
+          ]
+        }
+      ],
+      "warnings": []
+    }
+  }
+]
