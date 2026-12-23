@@ -61,6 +61,19 @@ class Settings(BaseSettings):
     analytics_cache_ttl_approval_seconds: int = 10
     analytics_cache_lock_timeout_seconds: int = 5
 
+    # Production Database Pooling, Object Storage & Observability (Phase 10)
+    db_pool_size: int = 10
+    db_max_overflow: int = 20
+    db_pool_timeout: int = 30
+    db_pool_recycle: int = 1800
+    s3_bucket: str = ""
+    s3_region: str = "us-east-1"
+    s3_endpoint_url: str = ""
+    s3_access_key_id: str = ""
+    s3_secret_access_key: str = ""
+    error_reporting_dsn: str = ""
+    metrics_enabled: bool = True
+
     @field_validator("mcp_allowed_origins", mode="before")
     @classmethod
     def parse_mcp_origins(cls, value: str | list[str]) -> list[str]:

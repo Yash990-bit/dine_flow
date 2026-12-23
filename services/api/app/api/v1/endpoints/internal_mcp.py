@@ -17,10 +17,8 @@ from app.core.exceptions import ForbiddenError, NotFoundError, UnauthorizedError
 from app.database.base import utc_now
 from app.database.session import get_db
 from app.models.approval import ApprovalRequest, ApprovalStatus
-from app.models.audit_log import AuditLog
-from app.models.extraction import ExtractionJobStatus, MenuExtractionJob
 from app.models.menu import DietaryLabel, MenuCategory, MenuItem, MenuStatus
-from app.models.restaurant import MembershipRole, RestaurantMembership
+from app.models.restaurant import MembershipRole
 from app.repositories.audit_repository import AuditRepository
 from app.repositories.menu_repository import MenuRepository
 from app.repositories.membership_repository import MembershipRepository

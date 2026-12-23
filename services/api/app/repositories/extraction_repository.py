@@ -4,7 +4,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from app.models.extraction import (
     MenuExtractionJob,
-    MenuExtractionResult,
     MenuImage,
 )
 

@@ -5,7 +5,7 @@ import uuid
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.cache.invalidation import invalidate_restaurant_analytics
 from app.core.exceptions import NotFoundError
-from app.models.restaurant import MembershipRole, Restaurant
+from app.models.restaurant import MembershipRole
 from app.repositories.audit_repository import AuditRepository
 from app.repositories.restaurant_repository import RestaurantRepository
 from app.schemas.common import PaginatedResponse, PaginationMeta

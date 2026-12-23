@@ -24,7 +24,7 @@ from app.models.approval import (
     assert_valid_approval_transition,
 )
 from app.models.menu import MenuItem
-from app.models.restaurant import MembershipRole, Restaurant
+from app.models.restaurant import MembershipRole
 from app.repositories.audit_repository import AuditRepository
 from app.repositories.extraction_repository import ExtractionRepository
 from app.repositories.membership_repository import MembershipRepository

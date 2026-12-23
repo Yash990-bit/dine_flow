@@ -13,7 +13,7 @@ class User(Base, TimestampMixin):
     password_hash: Mapped[str] = mapped_column(Text, nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
-    memberships: Mapped[list["RestaurantMembership"]] = relationship(
+    memberships: Mapped[list["RestaurantMembership"]] = relationship(  # noqa: F821
         back_populates="user",
         cascade="all, delete-orphan",
     )

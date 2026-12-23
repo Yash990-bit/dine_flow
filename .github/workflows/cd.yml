@@ -1,0 +1,40 @@
+name: DineFlow AI CD (Release)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  build-and-publish:
+    name: Build Immutable Production Images
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build API production image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infra/docker/api.prod.Dockerfile
+          push: false
+          tags: dineflow-api:${{ github.sha }}
+      - name: Build MCP Server production image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infra/docker/mcp.prod.Dockerfile
+          push: false
+          tags: dineflow-mcp:${{ github.sha }}
+      - name: Build Web production image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infra/docker/web.prod.Dockerfile
+          push: false
+          tags: dineflow-web:${{ github.sha }}

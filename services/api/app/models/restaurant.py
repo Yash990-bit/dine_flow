@@ -62,5 +62,5 @@ class RestaurantMembership(Base, TimestampMixin):
     )
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
-    user: Mapped["User"] = relationship(back_populates="memberships")
+    user: Mapped["User"] = relationship(back_populates="memberships")  # noqa: F821
     restaurant: Mapped["Restaurant"] = relationship(back_populates="memberships")

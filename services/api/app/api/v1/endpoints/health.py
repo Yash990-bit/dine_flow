@@ -10,7 +10,13 @@ from app.schemas.health import HealthResponse
 router = APIRouter(tags=["health"])
 
 
+@router.get("/health/live")
+async def health_live() -> dict[str, str]:
+    return {"status": "ok"}
+
+
 @router.get("/health", response_model=HealthResponse)
+@router.get("/health/ready", response_model=HealthResponse)
 async def health_check(
     db: AsyncSession = Depends(get_db),
     redis: aioredis.Redis = Depends(get_redis),

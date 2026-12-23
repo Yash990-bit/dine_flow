@@ -41,6 +41,10 @@ export default function AgentHistoryPage() {
         );
         setConversations(res.items);
         setSelected(null);
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          console.error("Failed to load conversation history:", err);
+        }
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }

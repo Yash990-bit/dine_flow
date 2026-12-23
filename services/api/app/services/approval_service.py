@@ -14,7 +14,6 @@ from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError
 from app.database.base import utc_now
 from app.models.agent import AgentExecutionStatus
 from app.models.approval import (
-    ApprovalRequest,
     ApprovalStatus,
     assert_valid_approval_transition,
 )
