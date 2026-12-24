@@ -100,10 +100,10 @@ class ExtractionJobService:
                 for idx, p_img in enumerate(rendered_pages, start=1):
                     pages_to_store.append((f"{safe_name}#page-{idx}", "pdf_page", p_img))
             else:
-                if ext not in {".jpg", ".jpeg", ".png", ".webp"}:
+                if ext not in {".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif", ".bmp"}:
                     raise AppException(
                         "UNSUPPORTED_EXTENSION",
-                        f"Unsupported file extension '{ext}'. Allowed: .jpg, .jpeg, .png, .webp, .pdf.",
+                        f"Unsupported file extension '{ext}'. Allowed: .jpg, .jpeg, .png, .webp, .avif, .gif, .bmp, .pdf.",
                         415,
                     )
                 p_img = validate_and_process_image(raw_bytes, max_file_size_bytes=max_bytes)

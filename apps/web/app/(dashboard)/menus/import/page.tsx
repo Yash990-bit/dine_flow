@@ -23,9 +23,12 @@ const ALLOWED_TYPES = new Set([
   "image/jpeg",
   "image/png",
   "image/webp",
+  "image/avif",
+  "image/gif",
+  "image/bmp",
   "application/pdf",
 ]);
-const ALLOWED_EXTS = /\.(jpe?g|png|webp|pdf)$/i;
+const ALLOWED_EXTS = /\.(jpe?g|png|webp|avif|gif|bmp|pdf)$/i;
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 interface SelectedFileItem {
@@ -54,7 +57,7 @@ export default function MenuImportPage() {
     for (const file of Array.from(fileList)) {
       if (!ALLOWED_TYPES.has(file.type) && !ALLOWED_EXTS.test(file.name)) {
         setValidationError(
-          `Unsupported file "${file.name}". Allowed: JPEG, PNG, WebP, PDF.`,
+          `Unsupported file "${file.name}". Allowed: JPEG, PNG, WebP, AVIF, PDF.`,
         );
         continue;
       }
@@ -213,7 +216,7 @@ export default function MenuImportPage() {
               <input
                 type="file"
                 multiple
-                accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"
+                accept=".jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,.pdf,image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,application/pdf"
                 className="sr-only"
                 onChange={(e) => addFiles(e.target.files)}
               />

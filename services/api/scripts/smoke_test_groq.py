@@ -38,21 +38,21 @@ async def main() -> int:
     provider = GroqProvider(settings)
     print(f"Running live Groq smoke test against model={settings.groq_chat_model}...")
 
-    chat_res = await provider.chat_text(
+    chat_text, chat_usage = await provider.chat_completion(
         messages=[{"role": "user", "content": "Reply with exactly: OK"}],
-        max_tokens=16,
     )
-    print(f"Chat OK: text={chat_res.text!r} usage={chat_res.token_usage}")
+    print(f"Chat OK: text={chat_text!r} usage={chat_usage}")
 
     png_bytes = _make_sample_menu_png()
-    vision_res = await provider.extract_menu_from_images(
+    vision_doc, _, vision_usage = await provider.extract_menu_from_images(
         images=[(1, png_bytes, "image/png")],
         restaurant_name="DineFlow Cafe",
-        target_menu_name="Sample Menu",
+        known_menu_name="Sample Menu",
     )
+    items = [it.name for c in vision_doc.categories for it in c.items]
     print(
-        f"Vision OK: categories={len(vision_res.document.categories)} "
-        f"usage={vision_res.token_usage}"
+        f"Vision OK: categories={len(vision_doc.categories)} "
+        f"items={items} usage={vision_usage}"
     )
     return 0
 

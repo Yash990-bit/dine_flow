@@ -339,39 +339,48 @@ export default function ExtractionReviewPage() {
 
       {draft && (
         <div className="grid gap-6 lg:grid-cols-12">
-          {/* Left: Uploaded Page Viewer */}
-          <Card className="lg:col-span-5">
-            <CardHeader>
-              <CardTitle className="text-base">
-                Uploaded Menu Pages ({job.images.length})
-              </CardTitle>
-              <div className="flex flex-wrap gap-1.5 pt-2">
-                {job.images.map((img, idx) => (
-                  <Button
-                    key={img.id}
-                    size="sm"
-                    variant={idx === activePageIndex ? "default" : "outline"}
-                    onClick={() => setActivePageIndex(idx)}
-                  >
-                    Page {img.page_order}
-                  </Button>
-                ))}
+          {/* Left: Sticky Uploaded Page Viewer */}
+          <Card className="lg:col-span-5 lg:sticky lg:top-6 lg:self-start">
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle className="text-sm font-medium">
+                  Uploaded pages
+                </CardTitle>
+                <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                  {job.images.length} {job.images.length === 1 ? "page" : "pages"}
+                </span>
               </div>
+              {job.images.length > 1 && (
+                <div className="flex flex-wrap gap-1.5 pt-2">
+                  {job.images.map((img, idx) => (
+                    <Button
+                      key={img.id}
+                      size="sm"
+                      variant={idx === activePageIndex ? "default" : "outline"}
+                      onClick={() => setActivePageIndex(idx)}
+                    >
+                      Page {img.page_order}
+                    </Button>
+                  ))}
+                </div>
+              )}
             </CardHeader>
             <CardContent>
               {currentImage ? (
                 <div className="space-y-2">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={getExtractionFileUrl(
-                      activeRestaurant.id,
-                      job.id,
-                      currentImage.id,
-                    )}
-                    alt={currentImage.original_filename}
-                    className="w-full rounded-md border object-contain max-h-[650px]"
-                  />
-                  <p className="text-xs text-muted-foreground">
+                  <div className="overflow-hidden rounded-lg border bg-secondary/40 p-2">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={getExtractionFileUrl(
+                        activeRestaurant.id,
+                        job.id,
+                        currentImage.id,
+                      )}
+                      alt={currentImage.original_filename}
+                      className="max-h-[640px] w-full rounded object-contain"
+                    />
+                  </div>
+                  <p className="font-mono text-xs text-muted-foreground">
                     {currentImage.original_filename} ({currentImage.source_type})
                   </p>
                 </div>
@@ -381,15 +390,31 @@ export default function ExtractionReviewPage() {
             </CardContent>
           </Card>
 
-          {/* Right: Editable Structured Review */}
+          {/* Right: Scannable Dish Ledger */}
           <div className="space-y-4 lg:col-span-7">
             <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Menu Metadata</CardTitle>
+              <CardHeader className="pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <CardTitle className="text-sm font-medium">
+                    Menu metadata
+                  </CardTitle>
+                  <div className="flex items-center gap-3 font-mono text-xs tabular-nums text-muted-foreground">
+                    <span>{draft.categories.length} categories</span>
+                    <span>
+                      {draft.categories.reduce(
+                        (sum, c) => sum + c.items.length,
+                        0,
+                      )}{" "}
+                      items
+                    </span>
+                  </div>
+                </div>
               </CardHeader>
-              <CardContent className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="rev_menu_name">Menu Name</Label>
+              <CardContent className="grid gap-4 sm:grid-cols-3">
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="rev_menu_name" className="text-xs text-muted-foreground">
+                    Menu name
+                  </Label>
                   <Input
                     id="rev_menu_name"
                     value={draft.menu_name ?? ""}
@@ -397,10 +422,13 @@ export default function ExtractionReviewPage() {
                       setDraft({ ...draft, menu_name: e.target.value || null })
                     }
                     placeholder="Lunch Menu"
+                    className="h-9"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="rev_currency">Currency (ISO 4217)</Label>
+                  <Label htmlFor="rev_currency" className="text-xs text-muted-foreground">
+                    Currency (ISO 4217)
+                  </Label>
                   <Input
                     id="rev_currency"
                     maxLength={3}
@@ -412,23 +440,25 @@ export default function ExtractionReviewPage() {
                       })
                     }
                     placeholder={activeRestaurant.currency}
+                    className="h-9 font-mono uppercase"
                   />
                 </div>
               </CardContent>
             </Card>
 
             {draft.warnings.length > 0 && (
-              <Card className="border-amber-500/40 bg-amber-500/5">
+              <Card className="border-amber-600/30 bg-amber-500/5">
                 <CardHeader className="pb-2">
-                  <CardTitle className="flex items-center gap-2 text-sm">
-                    <AlertTriangle className="h-4 w-4 text-amber-600" />
-                    Extraction Warnings ({draft.warnings.length})
+                  <CardTitle className="flex items-center gap-2 text-sm font-medium">
+                    <AlertTriangle className="h-4 w-4 text-amber-700" strokeWidth={1.5} />
+                    Extraction warnings ({draft.warnings.length})
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-1 text-xs">
+                <CardContent className="space-y-1 text-xs text-muted-foreground">
                   {draft.warnings.map((w, i) => (
                     <p key={i}>
-                      <strong>{w.code}:</strong> {w.message}
+                      <span className="font-mono font-medium text-foreground">{w.code}:</span>{" "}
+                      {w.message}
                     </p>
                   ))}
                 </CardContent>
@@ -436,115 +466,117 @@ export default function ExtractionReviewPage() {
             )}
 
             {draft.categories.map((cat, catIdx) => (
-              <Card key={`${cat.name}-${catIdx}`}>
-                <CardHeader className="flex flex-row items-center justify-between pb-3">
-                  <div>
-                    <CardTitle className="text-base">{cat.name}</CardTitle>
-                    <CardDescription>
-                      Page {cat.page_number} &middot; {cat.items.length} items
-                    </CardDescription>
+              <Card key={`${cat.name}-${catIdx}`} className="overflow-hidden">
+                <CardHeader className="flex flex-row items-center justify-between border-b bg-secondary/40 px-4 py-3">
+                  <div className="flex items-baseline gap-2.5">
+                    <CardTitle className="text-sm font-semibold">
+                      {cat.name}
+                    </CardTitle>
+                    <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                      {cat.items.length} {cat.items.length === 1 ? "item" : "items"} · p.{cat.page_number}
+                    </span>
                   </div>
                   <Button
                     size="sm"
                     variant="outline"
+                    className="h-8 text-xs"
                     onClick={() => addBlankItem(catIdx)}
                   >
-                    <Plus className="h-3.5 w-3.5" />
+                    <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
                     Add item
                   </Button>
                 </CardHeader>
-                <CardContent className="space-y-3">
+                <CardContent className="divide-y divide-border/70 p-0">
                   {cat.items.map((item, itemIdx) => {
                     const missingPrice = item.price === null || item.price === "";
                     return (
                       <div
                         key={itemIdx}
-                        className={`space-y-2 rounded-md border p-3 ${
+                        className={`space-y-1.5 px-4 py-3 transition-colors hover:bg-secondary/25 ${
                           missingPrice || item.needs_review
-                            ? "border-amber-500/50 bg-amber-500/5"
+                            ? "bg-amber-500/[0.04]"
                             : ""
                         }`}
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <Badge variant="outline">p.{item.page_number}</Badge>
-                            {missingPrice && (
-                              <Badge variant="outline" className="border-destructive text-destructive">
-                                Missing price
-                              </Badge>
-                            )}
-                            {item.review_flags.map((flag) => (
-                              <Badge key={flag} variant="secondary">
-                                {flag}
-                              </Badge>
-                            ))}
-                          </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="w-7 shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
+                            p.{item.page_number}
+                          </span>
+                          <Input
+                            aria-label="Item name"
+                            value={item.name}
+                            onChange={(e) =>
+                              updateItemField(catIdx, itemIdx, {
+                                name: e.target.value,
+                              })
+                            }
+                            className="h-8 min-w-[160px] flex-1 border-transparent bg-transparent px-2 text-sm font-medium hover:border-input focus:border-input focus:bg-background"
+                          />
+                          <select
+                            aria-label="Dietary label"
+                            value={item.dietary_label}
+                            onChange={(e) =>
+                              updateItemField(catIdx, itemIdx, {
+                                dietary_label: e.target.value,
+                              })
+                            }
+                            className="h-8 w-32 rounded-lg border border-input bg-background px-2 text-xs text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            <option value="unknown">Unknown</option>
+                            <option value="vegetarian">Vegetarian</option>
+                            <option value="non_vegetarian">Non-Vegetarian</option>
+                            <option value="vegan">Vegan</option>
+                            <option value="gluten_free">Gluten-Free</option>
+                          </select>
+                          <Input
+                            aria-label="Price"
+                            value={item.price ?? ""}
+                            placeholder="0.00"
+                            onChange={(e) =>
+                              updateItemField(catIdx, itemIdx, {
+                                price: e.target.value || null,
+                              })
+                            }
+                            className={`h-8 w-24 text-right font-mono text-sm tabular-nums ${
+                              missingPrice ? "border-destructive/60" : ""
+                            }`}
+                          />
                           <Button
                             size="icon"
                             variant="ghost"
+                            className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive"
                             aria-label={`Delete ${item.name}`}
                             onClick={() => removeItem(catIdx, itemIdx)}
                           >
-                            <Trash2 className="h-4 w-4 text-destructive" />
+                            <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                           </Button>
                         </div>
 
-                        <div className="grid gap-3 sm:grid-cols-3">
-                          <div className="space-y-1 sm:col-span-2">
-                            <Label className="text-xs">Item Name</Label>
-                            <Input
-                              value={item.name}
-                              onChange={(e) =>
-                                updateItemField(catIdx, itemIdx, {
-                                  name: e.target.value,
-                                })
-                              }
-                            />
-                          </div>
-                          <div className="space-y-1">
-                            <Label className="text-xs">Price</Label>
-                            <Input
-                              value={item.price ?? ""}
-                              placeholder="Required"
-                              onChange={(e) =>
-                                updateItemField(catIdx, itemIdx, {
-                                  price: e.target.value || null,
-                                })
-                              }
-                            />
-                          </div>
-                        </div>
-
-                        <div className="grid gap-3 sm:grid-cols-3">
-                          <div className="space-y-1 sm:col-span-2">
-                            <Label className="text-xs">Description</Label>
-                            <Input
-                              value={item.description ?? ""}
-                              onChange={(e) =>
-                                updateItemField(catIdx, itemIdx, {
-                                  description: e.target.value || null,
-                                })
-                              }
-                            />
-                          </div>
-                          <div className="space-y-1">
-                            <Label className="text-xs">Dietary Label</Label>
-                            <select
-                              value={item.dietary_label}
-                              onChange={(e) =>
-                                updateItemField(catIdx, itemIdx, {
-                                  dietary_label: e.target.value,
-                                })
-                              }
-                              className="h-10 w-full rounded-md border border-input bg-background px-2.5 text-sm"
+                        <div className="flex flex-wrap items-center gap-2 pl-9">
+                          <Input
+                            aria-label="Description"
+                            value={item.description ?? ""}
+                            placeholder="Add description..."
+                            onChange={(e) =>
+                              updateItemField(catIdx, itemIdx, {
+                                description: e.target.value || null,
+                              })
+                            }
+                            className="h-7 flex-1 border-transparent bg-transparent px-2 text-xs text-muted-foreground hover:border-input focus:border-input focus:bg-background focus:text-foreground"
+                          />
+                          {missingPrice && (
+                            <span className="font-mono text-[11px] font-medium text-destructive">
+                              Missing price
+                            </span>
+                          )}
+                          {item.review_flags.map((flag) => (
+                            <span
+                              key={flag}
+                              className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground"
                             >
-                              <option value="unknown">Unknown</option>
-                              <option value="vegetarian">Vegetarian</option>
-                              <option value="non_vegetarian">Non-Vegetarian</option>
-                              <option value="vegan">Vegan</option>
-                              <option value="gluten_free">Gluten-Free</option>
-                            </select>
-                          </div>
+                              {flag}
+                            </span>
+                          ))}
                         </div>
                       </div>
                     );

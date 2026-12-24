@@ -165,7 +165,10 @@ class GroqProvider:
                 raise GroqAuthError("Groq API authentication failed.") from exc
             except BadRequestError as exc:
                 # Fallback once from json_schema to json_object if schema mode is rejected
-                if use_json_schema and "json_schema" in str(exc).lower():
+                if use_json_schema and any(
+                    k in str(exc).lower()
+                    for k in ("json_schema", "json schema", "response_format")
+                ):
                     logger.warning("groq_json_schema_unsupported_fallback_to_json_object")
                     use_json_schema = False
                     continue
@@ -267,7 +270,14 @@ class GroqProvider:
             except AuthenticationError as exc:
                 raise GroqAuthError("Groq API authentication failed.") from exc
             except BadRequestError as exc:
-                if response_schema is not None and use_json_schema and "json_schema" in str(exc).lower():
+                if (
+                    response_schema is not None
+                    and use_json_schema
+                    and any(
+                        k in str(exc).lower()
+                        for k in ("json_schema", "json schema", "response_format")
+                    )
+                ):
                     use_json_schema = False
                     continue
                 raise GroqProviderError("AI_BAD_REQUEST", "Chat request rejected by provider.") from exc
