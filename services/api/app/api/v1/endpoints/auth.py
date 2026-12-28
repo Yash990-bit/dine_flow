@@ -17,13 +17,17 @@ from app.services.user_service import UserService
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
+def _cookie_samesite(settings: Settings) -> str:
+    return "none" if settings.cookie_secure else "lax"
+
+
 def _set_session_cookie(response: Response, token: str, settings: Settings) -> None:
     response.set_cookie(
         key=settings.session_cookie_name,
         value=token,
         httponly=True,
         secure=settings.cookie_secure,
-        samesite="lax",
+        samesite=_cookie_samesite(settings),  # type: ignore[arg-type]
         max_age=settings.session_ttl_seconds,
         path="/",
     )
@@ -87,7 +91,12 @@ async def logout(
     )
     session_cookie = request.cookies.get(settings.session_cookie_name)
     await auth_service.logout(session_cookie)
-    response.delete_cookie(key=settings.session_cookie_name, path="/")
+    response.delete_cookie(
+        key=settings.session_cookie_name,
+        path="/",
+        secure=settings.cookie_secure,
+        samesite=_cookie_samesite(settings),  # type: ignore[arg-type]
+    )
 
 
 @router.get("/me", response_model=AuthMeResponse)
