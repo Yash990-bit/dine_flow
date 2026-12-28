@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   Check,
   CheckCircle2,
-  FileText,
   AlertCircle,
   Sparkles,
   ShieldCheck,
@@ -71,9 +70,9 @@ const DISH_ROWS = [
 ];
 
 // Circle geometry for the left rotating semicircle wheel
-const WHEEL_RADIUS = 520;
-const WHEEL_CENTER_X = -350; // Visible right edge peaks at +170px from left edge
-const STEP_ANGLE_DEG = 16;
+const WHEEL_RADIUS = 620;
+const WHEEL_CENTER_X = -430; // Visible right edge peaks at +190px from left edge
+const STEP_ANGLE_DEG = 14;
 
 export function StorytellingSection() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -168,16 +167,27 @@ export function StorytellingSection() {
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-0 left-0 hidden lg:block"
           >
-            <div
+            <svg
+              width={WHEEL_RADIUS * 2}
+              height={WHEEL_RADIUS * 2}
+              viewBox={`0 0 ${WHEEL_RADIUS * 2} ${WHEEL_RADIUS * 2}`}
               style={{
-                width: `${WHEEL_RADIUS * 2}px`,
-                height: `${WHEEL_RADIUS * 2}px`,
                 left: `${WHEEL_CENTER_X}px`,
                 top: "50%",
                 transform: "translateY(-50%)",
               }}
-              className="absolute rounded-full border border-dashed border-foreground/20"
-            />
+              className="absolute overflow-visible text-foreground/25"
+              fill="none"
+            >
+              <circle
+                cx={WHEEL_RADIUS}
+                cy={WHEEL_RADIUS}
+                r={WHEEL_RADIUS}
+                stroke="currentColor"
+                strokeWidth="1.25"
+                strokeDasharray="3 5"
+              />
+            </svg>
           </div>
 
           {/* Rotating Wheel Labels on Desktop (positioned directly on the circle) */}
@@ -250,7 +260,7 @@ export function StorytellingSection() {
 
               {/* Center Tall Phone Mockup */}
               <div className="flex justify-center lg:col-span-4">
-                <div className="relative w-full max-w-[342px] rounded-[46px] border-[7px] border-[#1f1b16] bg-[#FAF9F6] p-3.5 shadow-[0_28px_70px_rgba(31,27,22,0.18)]">
+                <div className="relative w-full max-w-[376px] rounded-[48px] border-[7px] border-[#1f1b16] bg-[#FAF9F6] p-4 shadow-[0_28px_70px_rgba(31,27,22,0.18)]">
                   {/* Status Bar + Dynamic Island */}
                   <div className="mb-3 flex items-center justify-between px-3 pt-1">
                     <span className="font-mono text-[11px] font-medium text-foreground/80">
@@ -303,7 +313,7 @@ export function StorytellingSection() {
                   </div>
 
                   {/* Smooth Cross-Fading & Scroll-Animated Screen Viewport */}
-                  <div className="relative mt-3 h-[455px] overflow-hidden">
+                  <div className="relative mt-3 h-[540px] overflow-hidden">
                     {/* Screen 0: Reads (Chat bubbles stagger in on scroll) */}
                     <div
                       style={screenStyle(0)}
@@ -647,98 +657,6 @@ export function StorytellingSection() {
                     );
                   })}
                 </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Part B: Editorial 4-Column Storytelling Strip ("More than a menu scanner.") */}
-      <div className="border-y border-border/70 bg-[#F2EFE9]/75 py-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <h2 className="font-serif text-2xl tracking-tight text-foreground sm:text-3xl">
-            More than a menu <span className="italic">scanner.</span>
-          </h2>
-
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {/* Card 1 */}
-            <div className="flex flex-col justify-between rounded-2xl border border-border/80 bg-card p-6 shadow-[0_2px_10px_rgba(31,27,22,0.03)]">
-              <div className="mb-6 flex items-center gap-3">
-                <div className="flex flex-col items-center">
-                  <div className="flex h-12 w-10 items-center justify-center rounded-md border border-amber-400/60 bg-amber-100/70">
-                    <FileText className="h-4 w-4 text-amber-800" />
-                  </div>
-                  <span className="mt-1 font-mono text-[9px] text-muted-foreground">
-                    [kept]
-                  </span>
-                </div>
-                <div className="space-y-1.5">
-                  <span className="block rounded-md border border-border bg-background px-2.5 py-1 font-mono text-[10px] text-foreground shadow-xs">
-                    missing price
-                  </span>
-                  <span className="block rounded-md border border-border bg-background px-2.5 py-1 font-mono text-[10px] text-muted-foreground">
-                    duplicate item
-                  </span>
-                </div>
-              </div>
-              <div>
-                <h3 className="font-serif text-lg font-medium text-foreground">
-                  Every flag has a reason.
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                  See what was held back from publishing, and why.
-                </p>
-              </div>
-            </div>
-
-            {/* Card 2 */}
-            <div className="flex flex-col justify-between rounded-2xl border border-border/80 bg-card/75 p-6">
-              <div className="mb-6 flex h-14 items-center">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary">
-                  <Sparkles className="h-4 w-4" />
-                </div>
-              </div>
-              <div>
-                <h3 className="font-serif text-lg font-medium text-foreground">
-                  Drafts, never surprises.
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                  AI extractions land in a safe draft ledger before going live.
-                </p>
-              </div>
-            </div>
-
-            {/* Card 3 */}
-            <div className="flex flex-col justify-between rounded-2xl border border-border/80 bg-card/75 p-6">
-              <div className="mb-6 flex h-14 items-center">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background text-foreground">
-                  <FileText className="h-4 w-4" />
-                </div>
-              </div>
-              <div>
-                <h3 className="font-serif text-lg font-medium text-foreground">
-                  Every edit, shown.
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                  Inspect exact before-and-after diffs on every dish and price.
-                </p>
-              </div>
-            </div>
-
-            {/* Card 4 */}
-            <div className="flex flex-col justify-between rounded-2xl border border-border/80 bg-card/75 p-6">
-              <div className="mb-6 flex h-14 items-center">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background text-foreground">
-                  <ShieldCheck className="h-4 w-4" />
-                </div>
-              </div>
-              <div>
-                <h3 className="font-serif text-lg font-medium text-foreground">
-                  What&apos;s missing, too.
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                  Unpriced specials and incomplete categories surfaced at a glance.
-                </p>
               </div>
             </div>
           </div>

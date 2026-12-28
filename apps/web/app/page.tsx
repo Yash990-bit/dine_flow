@@ -5,6 +5,7 @@ import { HeroFloatingTiles } from "@/components/layout/hero-floating-tiles";
 import { ComparisonSection } from "@/components/layout/comparison-section";
 import { FeaturesShowcase } from "@/components/layout/features-showcase";
 import { StorytellingSection } from "@/components/layout/storytelling-section";
+import { QuestionsShowcase } from "@/components/layout/questions-showcase";
 
 export default function LandingPage() {
   return (
@@ -52,6 +53,8 @@ export default function LandingPage() {
         <FeaturesShowcase />
 
         <StorytellingSection />
+
+        <QuestionsShowcase />
 
         {/* Bottom CTA */}
         <section className="pb-16 pt-4">
