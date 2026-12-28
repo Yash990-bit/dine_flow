@@ -218,19 +218,93 @@ export function FeaturesShowcase() {
                 </div>
 
                 <div className="relative mt-6 grid items-center gap-6 md:min-h-[210px] md:grid-cols-12">
-                  {/* Converging connection lines: 5 icon nodes -> Center Hub -> Live Output */}
+                  {/* Converging connection lines + continuous staggered data flow: 5 icon nodes -> Center Hub -> Live Output */}
                   <svg
                     aria-hidden="true"
                     viewBox="0 0 960 210"
                     preserveAspectRatio="none"
                     className="pointer-events-none absolute inset-0 hidden h-full w-full md:block"
                   >
-                    <line x1="76" y1="34" x2="450" y2="105" stroke="rgba(255,255,255,0.22)" strokeWidth="1.5" strokeDasharray="3 4" />
-                    <line x1="215" y1="48" x2="450" y2="105" stroke="rgba(255,255,255,0.22)" strokeWidth="1.5" strokeDasharray="3 4" />
-                    <line x1="138" y1="105" x2="450" y2="105" stroke="rgba(255,255,255,0.22)" strokeWidth="1.5" strokeDasharray="3 4" />
-                    <line x1="68" y1="168" x2="450" y2="105" stroke="rgba(255,255,255,0.22)" strokeWidth="1.5" strokeDasharray="3 4" />
-                    <line x1="220" y1="172" x2="450" y2="105" stroke="rgba(255,255,255,0.22)" strokeWidth="1.5" strokeDasharray="3 4" />
-                    <line x1="450" y1="105" x2="640" y2="105" stroke="hsl(var(--primary))" strokeWidth="1.75" strokeDasharray="3 4" strokeOpacity="0.9" />
+                    <defs>
+                      <filter id="pipeline-dot-glow" x="-80%" y="-80%" width="260%" height="260%">
+                        <feGaussianBlur stdDeviation="2.5" result="blur" />
+                        <feMerge>
+                          <feMergeNode in="blur" />
+                          <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                      </filter>
+                      <path id="pipe-in-0" d="M 76 34 L 450 105" />
+                      <path id="pipe-in-1" d="M 215 48 L 450 105" />
+                      <path id="pipe-in-2" d="M 138 105 L 450 105" />
+                      <path id="pipe-in-3" d="M 68 168 L 450 105" />
+                      <path id="pipe-in-4" d="M 220 172 L 450 105" />
+                      <path id="pipe-out" d="M 450 105 L 640 105" />
+                    </defs>
+
+                    <use href="#pipe-in-0" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="1.5" strokeDasharray="3 4" className="animate-pipeline-dash" />
+                    <use href="#pipe-in-1" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="1.5" strokeDasharray="3 4" className="animate-pipeline-dash" />
+                    <use href="#pipe-in-2" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="1.5" strokeDasharray="3 4" className="animate-pipeline-dash" />
+                    <use href="#pipe-in-3" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="1.5" strokeDasharray="3 4" className="animate-pipeline-dash" />
+                    <use href="#pipe-in-4" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="1.5" strokeDasharray="3 4" className="animate-pipeline-dash" />
+                    <use href="#pipe-out" fill="none" stroke="hsl(var(--primary))" strokeWidth="1.75" strokeDasharray="3 4" strokeOpacity="0.9" className="animate-pipeline-dash" />
+
+                    {/* Sequentially flowing packets from each left source to Center Hub */}
+                    {[0, 1, 2, 3, 4].map((idx) => (
+                      <g key={idx}>
+                        <circle
+                          r="4"
+                          fill="#FAF9F6"
+                          filter="url(#pipeline-dot-glow)"
+                          opacity="0"
+                        >
+                          <animateMotion
+                            dur="15s"
+                            begin={`${idx * 3}s`}
+                            repeatCount="indefinite"
+                            keyPoints="0;1;1;1"
+                            keyTimes="0;0.18;0.19;1"
+                            calcMode="linear"
+                          >
+                            <mpath href={`#pipe-in-${idx}`} />
+                          </animateMotion>
+                          <animate
+                            attributeName="opacity"
+                            dur="15s"
+                            begin={`${idx * 3}s`}
+                            repeatCount="indefinite"
+                            values="0;1;1;0;0"
+                            keyTimes="0;0.02;0.17;0.19;1"
+                          />
+                        </circle>
+
+                        {/* Triggered outgoing packet from Center Hub -> Published Card as soon as input touches Hub */}
+                        <circle
+                          r="4.5"
+                          fill="hsl(var(--primary))"
+                          filter="url(#pipeline-dot-glow)"
+                          opacity="0"
+                        >
+                          <animateMotion
+                            dur="15s"
+                            begin={`${idx * 3 + 2.65}s`}
+                            repeatCount="indefinite"
+                            keyPoints="0;1;1;1"
+                            keyTimes="0;0.14;0.15;1"
+                            calcMode="linear"
+                          >
+                            <mpath href="#pipe-out" />
+                          </animateMotion>
+                          <animate
+                            attributeName="opacity"
+                            dur="15s"
+                            begin={`${idx * 3 + 2.65}s`}
+                            repeatCount="indefinite"
+                            values="0;1;1;0;0"
+                            keyTimes="0;0.02;0.13;0.15;1"
+                          />
+                        </circle>
+                      </g>
+                    ))}
                   </svg>
 
                   {/* Left staggered icon-only source tiles */}
@@ -269,7 +343,7 @@ export function FeaturesShowcase() {
 
                   {/* Center Hub */}
                   <div className="relative z-10 flex items-center justify-center md:col-span-3">
-                    <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-background/15 bg-[#231f1b] p-3.5 shadow-[0_14px_36px_rgba(0,0,0,0.5)]">
+                    <div className="animate-pipeline-hub flex h-20 w-20 items-center justify-center rounded-2xl border border-background/15 bg-[#231f1b] p-3.5 shadow-[0_14px_36px_rgba(0,0,0,0.5)]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src="/logo.png"
@@ -281,7 +355,7 @@ export function FeaturesShowcase() {
 
                   {/* Right Live Document Card with floating Published pill */}
                   <div className="relative z-10 pt-2 md:col-span-5">
-                    <div className="relative mx-auto max-w-[300px] rounded-xl border border-primary/55 bg-[#1f1c18] p-4 shadow-[0_14px_34px_rgba(0,0,0,0.4)] md:ml-auto md:mr-0">
+                    <div className="animate-pipeline-target relative mx-auto max-w-[300px] rounded-xl border border-primary/55 bg-[#1f1c18] p-4 shadow-[0_14px_34px_rgba(0,0,0,0.4)] md:ml-auto md:mr-0">
                       <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-primary px-3 py-0.5 font-mono text-[10px] font-medium text-primary-foreground shadow-sm">
                         Published
                       </span>
