@@ -218,11 +218,14 @@ export function LandingNavbar() {
           >
             Log in
           </Link>
-          <Link
-            href="/register"
-            className="inline-flex h-9 items-center justify-center rounded-lg bg-foreground px-4 text-sm font-medium text-background transition-colors hover:bg-foreground/90"
-          >
-            Get started
+          <Link href="/register" className="group relative inline-block">
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 rounded-lg border border-foreground bg-primary opacity-0 transition-[transform,opacity] duration-200 ease-out group-hover:translate-x-1 group-hover:translate-y-1 group-hover:opacity-100 group-active:translate-x-0 group-active:translate-y-0"
+            />
+            <span className="relative inline-flex h-9 items-center justify-center rounded-lg border border-foreground bg-foreground px-4 text-sm font-medium text-background transition-transform duration-200 ease-out group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 group-active:translate-x-0 group-active:translate-y-0">
+              Get started
+            </span>
           </Link>
         </div>
       </div>

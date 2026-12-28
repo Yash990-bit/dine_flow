@@ -6,9 +6,9 @@ import {
   ScanLine,
   ShieldCheck,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { LandingNavbar } from "@/components/layout/landing-navbar";
 import { HeroFloatingTiles } from "@/components/layout/hero-floating-tiles";
+import { ComparisonSection } from "@/components/layout/comparison-section";
 
 const CAPABILITIES = [
   {
@@ -19,7 +19,7 @@ const CAPABILITIES = [
   },
   {
     icon: Bot,
-    title: "Stateful LangGraph + MCP agent",
+    title: "Assistant with tool-backed checks",
     description:
       "Compare extracted items against existing menus, flag duplicates, and route every write through explicit human approval.",
   },
@@ -57,15 +57,16 @@ export default function LandingPage() {
               Upload a menu photo or PDF, edit extracted dishes and prices in
               seconds, and approve every update before it goes live.
             </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Link href="/register">
-                <Button
-                  size="lg"
-                  className="h-11 rounded-xl bg-foreground px-6 text-background hover:bg-foreground/90"
-                >
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+              <Link href="/register" className="group relative inline-block">
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-xl border border-foreground bg-primary opacity-0 transition-[transform,opacity] duration-200 ease-out group-hover:translate-x-1.5 group-hover:translate-y-1.5 group-hover:opacity-100 group-active:translate-x-0 group-active:translate-y-0"
+                />
+                <span className="relative inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-foreground bg-foreground px-6 text-sm font-medium text-background transition-transform duration-200 ease-out group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 group-active:translate-x-0 group-active:translate-y-0">
                   Create owner account
                   <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
-                </Button>
+                </span>
               </Link>
               <Link
                 href="/login"
@@ -77,7 +78,10 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="capabilities" className="border-t bg-muted/40 py-16">
+        <ComparisonSection />
+
+        {/* Capabilities */}
+        <section id="capabilities" className="py-16">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="mb-10 max-w-2xl">
               <h2 className="text-2xl font-semibold tracking-tight">
@@ -95,7 +99,7 @@ export default function LandingPage() {
                 return (
                   <div
                     key={cap.title}
-                    className="rounded-xl border bg-card p-6"
+                    className="rounded-xl border border-border/80 bg-card p-6"
                   >
                     <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary">
                       <Icon className="h-4 w-4" strokeWidth={1.5} />
@@ -111,6 +115,36 @@ export default function LandingPage() {
           </div>
         </section>
       </main>
+
+      <footer className="border-t border-border/80 bg-card/80">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 sm:px-6">
+          <Link href="/" className="flex items-center gap-2.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo-mark.png"
+              alt=""
+              className="h-5 w-auto object-contain"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/wordmark.png"
+              alt="DineFlow AI"
+              className="h-3 w-auto object-contain"
+            />
+          </Link>
+          <div className="flex items-center gap-6 text-xs text-muted-foreground">
+            <Link href="/login" className="hover:text-foreground">
+              Log in
+            </Link>
+            <Link href="/register" className="hover:text-foreground">
+              Create account
+            </Link>
+            <Link href="/dashboard" className="hover:text-foreground">
+              Workspace
+            </Link>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
