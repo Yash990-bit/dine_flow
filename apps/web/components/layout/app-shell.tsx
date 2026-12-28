@@ -111,7 +111,12 @@ export function AppShell({ auth, children }: AppShellProps) {
       <div className="space-y-6">
         <div className="flex items-center justify-between px-2">
           <Link href="/dashboard" className="flex items-center gap-2.5">
-            <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo.png"
+              alt="DineFlow AI"
+              className="h-7 w-7 rounded-md object-cover"
+            />
             <div>
               <p className="text-sm font-semibold tracking-tight">DineFlow AI</p>
               <p className="text-xs text-muted-foreground">Restaurant OS</p>

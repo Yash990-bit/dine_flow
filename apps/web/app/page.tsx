@@ -48,7 +48,12 @@ export default function LandingPage() {
       <header className="border-b border-border/80">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo.png"
+              alt="DineFlow AI"
+              className="h-7 w-7 rounded-md object-cover"
+            />
             <span className="text-base font-semibold tracking-tight">
               DineFlow AI
             </span>
