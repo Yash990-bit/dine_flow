@@ -6,10 +6,14 @@ import { ComparisonSection } from "@/components/layout/comparison-section";
 import { FeaturesShowcase } from "@/components/layout/features-showcase";
 import { StorytellingSection } from "@/components/layout/storytelling-section";
 import { QuestionsShowcase } from "@/components/layout/questions-showcase";
+import { TeamRolesSection } from "@/components/layout/team-roles-section";
+import { ClosingCtaSection } from "@/components/layout/closing-cta-section";
+import { LandingAuthModalProvider } from "@/components/auth/landing-auth-modal";
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <LandingAuthModalProvider>
+      <div className="min-h-screen bg-background text-foreground">
       <LandingNavbar />
 
       <main>
@@ -56,31 +60,9 @@ export default function LandingPage() {
 
         <QuestionsShowcase />
 
-        {/* Bottom CTA */}
-        <section className="pb-16 pt-4">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6">
-            <div className="flex flex-col items-center justify-between gap-6 rounded-2xl border border-border bg-card p-8 text-center shadow-[0_8px_28px_rgba(31,27,22,0.04)] sm:flex-row sm:text-left">
-              <div>
-                <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                  Ready to digitize your first menu?
-                </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Create your restaurant workspace and upload a menu photo or PDF in seconds.
-                </p>
-              </div>
-              <Link href="/register" className="group relative inline-block shrink-0">
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-0 rounded-xl border border-foreground bg-primary opacity-0 transition-[transform,opacity] duration-200 ease-out group-hover:translate-x-1.5 group-hover:translate-y-1.5 group-hover:opacity-100 group-active:translate-x-0 group-active:translate-y-0"
-                />
-                <span className="relative inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-foreground bg-foreground px-6 text-sm font-medium text-background transition-transform duration-200 ease-out group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 group-active:translate-x-0 group-active:translate-y-0">
-                  Start your workspace
-                  <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
-                </span>
-              </Link>
-            </div>
-          </div>
-        </section>
+        <TeamRolesSection />
+
+        <ClosingCtaSection />
       </main>
 
       <footer className="border-t border-border/80 bg-card/80">
@@ -112,6 +94,7 @@ export default function LandingPage() {
           </div>
         </div>
       </footer>
-    </div>
+      </div>
+    </LandingAuthModalProvider>
   );
 }

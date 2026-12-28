@@ -158,7 +158,11 @@ export function StorytellingSection() {
   };
 
   return (
-    <section aria-label="How DineFlow works" className="relative">
+    <section
+      id="ai-workflow"
+      aria-label="How DineFlow works"
+      className="relative scroll-mt-16"
+    >
       {/* Tall scroll-driven stage on desktop */}
       <div ref={scrollContainerRef} className="relative lg:h-[360vh]">
         <div className="py-12 lg:sticky lg:top-0 lg:flex lg:min-h-screen lg:items-center lg:overflow-hidden lg:py-0">

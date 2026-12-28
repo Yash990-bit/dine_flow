@@ -95,6 +95,46 @@ export function LandingNavbar() {
     return () => document.removeEventListener("mousedown", onClickOutside);
   }, []);
 
+  const smoothScrollTo = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    sectionId: string,
+  ) => {
+    const target = document.getElementById(sectionId);
+    if (!target) return;
+    e.preventDefault();
+
+    const prefersReduced = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const headerOffset = 68;
+    const targetY =
+      target.getBoundingClientRect().top + window.scrollY - headerOffset;
+
+    if (prefersReduced) {
+      window.scrollTo(0, targetY);
+      return;
+    }
+
+    const startY = window.scrollY;
+    const distance = targetY - startY;
+    const duration = Math.min(1000, Math.max(550, Math.abs(distance) * 0.45));
+    const startTime = performance.now();
+
+    const easeInOutCubic = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    const step = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / duration);
+      window.scrollTo(0, startY + distance * easeInOutCubic(progress));
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      }
+    };
+
+    requestAnimationFrame(step);
+  };
+
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-card/95 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
@@ -121,12 +161,14 @@ export function LandingNavbar() {
           >
             <a
               href="#capabilities"
+              onClick={(e) => smoothScrollTo(e, "capabilities")}
               className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               Capabilities
             </a>
             <a
-              href="#workflow"
+              href="#ai-workflow"
+              onClick={(e) => smoothScrollTo(e, "ai-workflow")}
               className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               AI Workflow
