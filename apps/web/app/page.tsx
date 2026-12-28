@@ -1,41 +1,10 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  Bot,
-  Database,
-  ScanLine,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { LandingNavbar } from "@/components/layout/landing-navbar";
 import { HeroFloatingTiles } from "@/components/layout/hero-floating-tiles";
 import { ComparisonSection } from "@/components/layout/comparison-section";
-
-const CAPABILITIES = [
-  {
-    icon: ScanLine,
-    title: "Multimodal menu digitization",
-    description:
-      "Upload menu photographs or PDFs and extract structured categories, dishes, prices, and variants without invented fields.",
-  },
-  {
-    icon: Bot,
-    title: "Assistant with tool-backed checks",
-    description:
-      "Compare extracted items against existing menus, flag duplicates, and route every write through explicit human approval.",
-  },
-  {
-    icon: Database,
-    title: "Tenant-isolated operations",
-    description:
-      "Manage multiple restaurants, role-based staff memberships, and PostgreSQL-backed menu catalogs from one workspace.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Human-in-the-loop safety",
-    description:
-      "AI drafts never touch your live menu until an authorized owner or manager reviews and approves the exact diff.",
-  },
-];
+import { FeaturesShowcase } from "@/components/layout/features-showcase";
+import { StorytellingSection } from "@/components/layout/storytelling-section";
 
 export default function LandingPage() {
   return (
@@ -80,37 +49,32 @@ export default function LandingPage() {
 
         <ComparisonSection />
 
-        {/* Capabilities */}
-        <section id="capabilities" className="py-16">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="mb-10 max-w-2xl">
-              <h2 className="text-2xl font-semibold tracking-tight">
-                Engineered for real restaurant operations
-              </h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Every workflow pairs deterministic backend enforcement with
-                human-supervised AI assistance.
-              </p>
-            </div>
+        <FeaturesShowcase />
 
-            <div className="grid gap-6 md:grid-cols-2">
-              {CAPABILITIES.map((cap) => {
-                const Icon = cap.icon;
-                return (
-                  <div
-                    key={cap.title}
-                    className="rounded-xl border border-border/80 bg-card p-6"
-                  >
-                    <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary">
-                      <Icon className="h-4 w-4" strokeWidth={1.5} />
-                    </div>
-                    <h3 className="text-base font-medium">{cap.title}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                      {cap.description}
-                    </p>
-                  </div>
-                );
-              })}
+        <StorytellingSection />
+
+        {/* Bottom CTA */}
+        <section className="pb-16 pt-4">
+          <div className="mx-auto max-w-4xl px-4 sm:px-6">
+            <div className="flex flex-col items-center justify-between gap-6 rounded-2xl border border-border bg-card p-8 text-center shadow-[0_8px_28px_rgba(31,27,22,0.04)] sm:flex-row sm:text-left">
+              <div>
+                <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
+                  Ready to digitize your first menu?
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Create your restaurant workspace and upload a menu photo or PDF in seconds.
+                </p>
+              </div>
+              <Link href="/register" className="group relative inline-block shrink-0">
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-xl border border-foreground bg-primary opacity-0 transition-[transform,opacity] duration-200 ease-out group-hover:translate-x-1.5 group-hover:translate-y-1.5 group-hover:opacity-100 group-active:translate-x-0 group-active:translate-y-0"
+                />
+                <span className="relative inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-foreground bg-foreground px-6 text-sm font-medium text-background transition-transform duration-200 ease-out group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 group-active:translate-x-0 group-active:translate-y-0">
+                  Start your workspace
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
+                </span>
+              </Link>
             </div>
           </div>
         </section>
