@@ -27,6 +27,6 @@ USER dineflow
 EXPOSE 8001
 
 HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3 \
-    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health/ready')"]
+    CMD ["python", "-c", "import os, urllib.request; urllib.request.urlopen(f\"http://127.0.0.1:{os.environ.get('PORT', '8001')}/health/ready\")"]
 
-CMD ["uvicorn", "app.server:app", "--host", "0.0.0.0", "--port", "8001", "--no-access-log"]
+CMD ["sh", "-c", "exec uvicorn app.server:app --host 0.0.0.0 --port \"${PORT:-8001}\" --no-access-log"]
