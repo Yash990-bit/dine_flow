@@ -25,7 +25,8 @@ apps/web/dist/
 next-env.d.ts
 
 # Local Storage & Test Artifacts
-storage/
+/storage/
+services/api/storage/
 playwright-report/
 test-results/
 coverage/

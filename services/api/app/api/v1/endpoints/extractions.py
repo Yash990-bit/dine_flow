@@ -18,7 +18,7 @@ from app.schemas.extraction_job import (
     ExtractionReviewUpdateRequest,
 )
 from app.services.extraction_job_service import ExtractionJobService
-from app.storage.local import LocalStorageProvider
+from app.storage import get_storage_provider
 from app.workers.extraction_worker import enqueue_extraction_job
 
 router = APIRouter(
@@ -34,7 +34,7 @@ def _service(db: AsyncSession, settings: Settings) -> ExtractionJobService:
     return ExtractionJobService(
         db=db,
         settings=settings,
-        storage=LocalStorageProvider(settings.menu_storage_root),
+        storage=get_storage_provider(settings),
         extraction_repo=ExtractionRepository(db),
         restaurant_repo=RestaurantRepository(db),
         menu_repo=MenuRepository(db),

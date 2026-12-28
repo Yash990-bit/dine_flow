@@ -11,7 +11,7 @@ from app.repositories.extraction_repository import ExtractionRepository
 from app.repositories.menu_repository import MenuRepository
 from app.repositories.restaurant_repository import RestaurantRepository
 from app.services.extraction_job_service import ExtractionJobService
-from app.storage.local import LocalStorageProvider
+from app.storage import get_storage_provider
 
 settings = get_settings()
 logger = logging.getLogger("dineflow.worker")
@@ -28,7 +28,7 @@ async def enqueue_extraction_job(job_id: uuid.UUID) -> None:
 async def process_menu_extraction_job(_: dict[str, Any], job_id_str: str) -> None:
     configure_logging(settings.log_level)
     job_id = uuid.UUID(job_id_str)
-    storage = LocalStorageProvider(settings.menu_storage_root)
+    storage = get_storage_provider(settings)
     provider = GroqProvider(settings)
 
     async with AsyncSessionLocal() as db:
