@@ -6,21 +6,21 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart3,
   Bot,
-  CheckSquare,
   FileText,
-  History,
   LayoutDashboard,
   LogOut,
   Menu,
   Plus,
   ScanLine,
-  Settings,
   Store,
-  UtensilsCrossed,
   X,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  CustomSelect,
+  type CustomSelectOption,
+} from "@/components/ui/custom-select";
 import { useActiveRestaurant } from "@/hooks/use-active-restaurant";
 import { logoutUser } from "@/lib/auth/api";
 import { cn } from "@/lib/utils/cn";
@@ -35,16 +35,12 @@ const WORKSPACE_NAV = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/restaurants", label: "Restaurants", icon: Store },
-  { href: "/menus", label: "Menus", icon: UtensilsCrossed },
 ];
 
 const AI_NAV = [
   { href: "/menus/import", label: "AI Import", icon: ScanLine },
   { href: "/menu-extractions", label: "Extractions", icon: FileText },
   { href: "/assistant", label: "AI Assistant", icon: Bot },
-  { href: "/assistant/history", label: "Agent History", icon: History },
-  { href: "/approvals", label: "Approvals", icon: CheckSquare },
-  { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 export function AppShell({ auth, children }: AppShellProps) {
@@ -84,10 +80,10 @@ export function AppShell({ auth, children }: AppShellProps) {
             href={item.href}
             onClick={() => setMobileOpen(false)}
             className={cn(
-              "flex h-9 items-center justify-between rounded-lg px-3 text-sm transition-colors",
+              "flex h-9 items-center justify-between rounded-lg px-3 text-sm transition-all duration-150",
               isCurrent
-                ? "bg-secondary/90 font-medium text-foreground"
-                : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground",
+                ? "bg-[#FAF6EF] font-medium text-foreground shadow-2xs"
+                : "text-muted-foreground hover:translate-x-0.5 hover:bg-secondary/50 hover:text-foreground",
             )}
           >
             <span className="flex items-center gap-2.5">
@@ -139,35 +135,36 @@ export function AppShell({ auth, children }: AppShellProps) {
           </button>
         </div>
 
-        <div className="space-y-2 px-1">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">
+        <div className="space-y-2 rounded-xl border border-border/70 bg-[#FAF6EF]/60 p-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
               Active restaurant
             </span>
             <Link
               href="/onboarding"
-              className="text-xs font-medium text-primary hover:underline"
-              title="Add restaurant"
+              className="inline-flex items-center gap-1 rounded-md border border-primary/25 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+              title="Add new restaurant"
             >
-              <Plus className="inline h-3.5 w-3.5" strokeWidth={1.5} /> New
+              <Plus className="h-3 w-3" strokeWidth={2} />
+              New
             </Link>
           </div>
           {restaurants.length > 0 ? (
-            <select
-              aria-label="Active restaurant"
+            <CustomSelect
+              id="sidebar-active-restaurant"
               value={activeRestaurant?.id ?? ""}
-              onChange={(e) => selectRestaurant(e.target.value)}
-              className="h-9 w-full rounded-lg border border-input bg-background px-2.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {restaurants.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name} ({r.currency})
-                </option>
-              ))}
-            </select>
+              options={restaurants.map(
+                (r): CustomSelectOption => ({
+                  value: r.id,
+                  label: r.name,
+                  hint: r.currency,
+                }),
+              )}
+              onChange={(val) => selectRestaurant(val)}
+            />
           ) : (
             <Link href="/onboarding">
-              <Button variant="outline" size="sm" className="w-full">
+              <Button variant="outline" size="sm" className="w-full bg-card">
                 Create first restaurant
               </Button>
             </Link>
@@ -181,9 +178,14 @@ export function AppShell({ auth, children }: AppShellProps) {
       </div>
 
       <div className="border-t pt-4">
-        <div className="mb-3 px-2">
-          <p className="truncate text-sm font-medium">{auth.user.full_name}</p>
-          <p className="truncate text-xs text-muted-foreground">{auth.user.email}</p>
+        <div className="mb-3 flex items-center gap-2.5 px-1.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15 font-serif text-sm font-semibold text-primary">
+            {(auth.user.full_name || "U").slice(0, 1).toUpperCase()}
+          </div>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium">{auth.user.full_name}</p>
+            <p className="truncate text-xs text-muted-foreground">{auth.user.email}</p>
+          </div>
         </div>
         <Button
           variant="outline"

@@ -13,7 +13,7 @@ const DINEFLOW_PILLS: PillItem[] = [
   { label: "Missing Prices Flagged", tone: "white", rotate: "rotate-2", offset: "mr-6" },
   { label: "Audit Trail", tone: "espresso", rotate: "-rotate-2", offset: "ml-14" },
   { label: "Side-by-Side Ledger", tone: "terracotta", rotate: "rotate-1", offset: "mr-4" },
-  { label: "Multi-Store RBAC", tone: "espresso", rotate: "rotate-2", offset: "mr-10" },
+  { label: "Multi-Store Roles", tone: "espresso", rotate: "rotate-2", offset: "mr-10" },
   { label: "Verified Updates", tone: "white", rotate: "-rotate-2", offset: "ml-2" },
   { label: "Live Analytics", tone: "espresso", rotate: "rotate-3", offset: "ml-6" },
 ];

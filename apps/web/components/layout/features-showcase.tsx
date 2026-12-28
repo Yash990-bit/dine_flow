@@ -322,7 +322,7 @@ export function FeaturesShowcase() {
                       <Bot className="h-5 w-5 text-background/85" strokeWidth={1.6} />
                     </div>
                     <div
-                      title="PostgreSQL"
+                      title="Live Menu Catalog"
                       className="flex h-11 w-11 items-center justify-center rounded-xl border border-background/15 bg-[#231f1b] text-background/90 shadow-md md:absolute md:left-20 md:top-20"
                     >
                       <Database className="h-5 w-5 text-background/85" strokeWidth={1.6} />
@@ -495,8 +495,8 @@ export function FeaturesShowcase() {
                       <strong className="font-semibold text-foreground">
                         Background extraction.
                       </strong>{" "}
-                      Upload multi-page PDFs or photos and let async workers parse
-                      every page while you keep working.
+                      Upload multi-page PDFs or photos and let DineFlow AI parse
+                      every page automatically while you keep working.
                     </p>
                   </div>
 

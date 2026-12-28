@@ -28,7 +28,7 @@ const QUICK_ROUTES = [
   {
     href: "/assistant",
     label: "AI Operations Assistant",
-    hint: "LangGraph + 15 MCP tools",
+    hint: "Ask AI to audit & update menus",
     icon: Bot,
   },
   {
@@ -46,7 +46,7 @@ const QUICK_ROUTES = [
   {
     href: "/analytics",
     label: "Analytics",
-    hint: "Cached PostgreSQL metrics",
+    hint: "Live menu & category insights",
     icon: BarChart3,
   },
 ];

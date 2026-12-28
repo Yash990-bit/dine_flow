@@ -19,7 +19,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "DineFlow AI — The Intelligent Operating System for Restaurants",
   description:
-    "AI-powered restaurant operations platform with multimodal menu digitization, LangGraph workflows, MCP tooling, and real-time operational analytics.",
+    "AI-powered restaurant operations platform for digitizing menus, managing dish pricing, and approving every update before it goes live.",
 };
 
 export default function RootLayout({

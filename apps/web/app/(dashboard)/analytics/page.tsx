@@ -9,9 +9,15 @@ import {
   FileText,
   RefreshCw,
   ShieldCheck,
+  Sparkles,
   Store,
   UtensilsCrossed,
 } from "lucide-react";
+import { AuthCardWatercolor } from "@/components/auth/auth-card-watercolor";
+import {
+  CustomSelect,
+  type CustomSelectOption,
+} from "@/components/ui/custom-select";
 import {
   Bar,
   BarChart,
@@ -55,6 +61,19 @@ import type {
 } from "@/types/analytics";
 
 const STATUS_COLORS = ["#d97706", "#15803d", "#78716c"];
+
+const DATE_RANGE_OPTIONS: CustomSelectOption[] = [
+  { value: "all", label: "All time" },
+  { value: "7d", label: "Last 7 days" },
+  { value: "30d", label: "Last 30 days" },
+];
+
+const MENU_STATUS_OPTIONS: CustomSelectOption[] = [
+  { value: "", label: "All menu statuses" },
+  { value: "DRAFT", label: "Draft" },
+  { value: "PUBLISHED", label: "Published" },
+  { value: "ARCHIVED", label: "Archived" },
+];
 
 export default function AnalyticsPage() {
   const { activeRestaurant, isLoading: restLoading } = useActiveRestaurant();
@@ -189,60 +208,64 @@ export default function AnalyticsPage() {
       })) ?? [];
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Operational Analytics
-            </h1>
-            {overview?.meta.cache_hit && (
-              <Badge variant="secondary">Cached</Badge>
-            )}
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Database-backed menu, AI extraction, and approval metrics for{" "}
-            <span className="font-medium text-foreground">
-              {activeRestaurant.name}
-            </span>
-          </p>
+    <div className="mx-auto max-w-6xl space-y-6 pb-8">
+      {/* Editorial Watercolor Header */}
+      <div className="relative rounded-2xl border border-border/80 bg-[#FFFEFC] p-5 shadow-[0_12px_34px_rgba(31,27,22,0.05)] sm:p-6">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
+          <AuthCardWatercolor />
         </div>
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium text-primary">
+              <Sparkles className="h-3 w-3" />
+              Live metrics
+            </span>
+            <div className="mt-2 flex items-center gap-2.5">
+              <h1 className="font-serif text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+                Operational Analytics
+              </h1>
+              {overview?.meta.cache_hit && (
+                <Badge variant="secondary">Cached</Badge>
+              )}
+            </div>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Live menu, AI import, and approval metrics for{" "}
+              <span className="font-medium text-foreground">
+                {activeRestaurant.name}
+              </span>
+            </p>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            aria-label="Date range filter"
-            value={dateRange}
-            onChange={(e) =>
-              setDateRange(e.target.value as "all" | "7d" | "30d")
-            }
-            className="h-9 rounded-md border bg-background px-3 text-sm"
-          >
-            <option value="all">All time</option>
-            <option value="7d">Last 7 days</option>
-            <option value="30d">Last 30 days</option>
-          </select>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="w-36">
+              <CustomSelect
+                id="analytics-date-range"
+                value={dateRange}
+                options={DATE_RANGE_OPTIONS}
+                onChange={(val) => setDateRange(val as "all" | "7d" | "30d")}
+              />
+            </div>
 
-          <select
-            aria-label="Menu status filter"
-            value={menuStatus}
-            onChange={(e) => setMenuStatus(e.target.value)}
-            className="h-9 rounded-md border bg-background px-3 text-sm"
-          >
-            <option value="">All menu statuses</option>
-            <option value="DRAFT">Draft</option>
-            <option value="PUBLISHED">Published</option>
-            <option value="ARCHIVED">Archived</option>
-          </select>
+            <div className="w-44">
+              <CustomSelect
+                id="analytics-menu-status"
+                value={menuStatus}
+                options={MENU_STATUS_OPTIONS}
+                onChange={(val) => setMenuStatus(val)}
+              />
+            </div>
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void loadAll()}
-            disabled={loading}
-          >
-            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-            Refresh
-          </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-9 bg-card/95"
+              onClick={() => void loadAll()}
+              disabled={loading}
+            >
+              <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+              Refresh
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -257,13 +280,15 @@ export default function AnalyticsPage() {
 
       {/* Top KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
+        <Card className="group border-border/80 bg-card shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md">
           <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between">
+            <CardDescription className="flex items-center justify-between text-xs font-medium">
               <span>Menus</span>
-              <UtensilsCrossed className="h-4 w-4 text-muted-foreground" />
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <UtensilsCrossed className="h-3.5 w-3.5" />
+              </span>
             </CardDescription>
-            <CardTitle className="text-3xl font-semibold tabular-nums">
+            <CardTitle className="font-serif text-3xl font-medium tabular-nums">
               {overview?.total_menus ?? 0}
             </CardTitle>
           </CardHeader>
@@ -274,13 +299,15 @@ export default function AnalyticsPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="group border-border/80 bg-card shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md">
           <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between">
+            <CardDescription className="flex items-center justify-between text-xs font-medium">
               <span>Menu Items</span>
-              <BarChart3 className="h-4 w-4 text-muted-foreground" />
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <BarChart3 className="h-3.5 w-3.5" />
+              </span>
             </CardDescription>
-            <CardTitle className="text-3xl font-semibold tabular-nums">
+            <CardTitle className="font-serif text-3xl font-medium tabular-nums">
               {overview?.total_items ?? 0}
             </CardTitle>
           </CardHeader>
@@ -291,13 +318,15 @@ export default function AnalyticsPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="group border-border/80 bg-card shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md">
           <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between">
+            <CardDescription className="flex items-center justify-between text-xs font-medium">
               <span>AI Extractions</span>
-              <FileText className="h-4 w-4 text-muted-foreground" />
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <FileText className="h-3.5 w-3.5" />
+              </span>
             </CardDescription>
-            <CardTitle className="text-3xl font-semibold tabular-nums">
+            <CardTitle className="font-serif text-3xl font-medium tabular-nums">
               {extractions?.total_jobs ?? 0}
             </CardTitle>
           </CardHeader>
@@ -308,13 +337,15 @@ export default function AnalyticsPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="group border-border/80 bg-card shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md">
           <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between">
+            <CardDescription className="flex items-center justify-between text-xs font-medium">
               <span>Approvals</span>
-              <ShieldCheck className="h-4 w-4 text-muted-foreground" />
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <ShieldCheck className="h-3.5 w-3.5" />
+              </span>
             </CardDescription>
-            <CardTitle className="text-3xl font-semibold tabular-nums">
+            <CardTitle className="font-serif text-3xl font-medium tabular-nums">
               {approvals?.total_requests ?? 0}
             </CardTitle>
           </CardHeader>
@@ -520,7 +551,7 @@ export default function AnalyticsPage() {
                 Recent Operational Activity
               </CardTitle>
               <CardDescription>
-                Latest database-recorded menu, extraction, and approval events.
+                Latest menu updates, AI imports, and owner approvals.
               </CardDescription>
             </div>
             <Activity className="h-4 w-4 text-muted-foreground" />

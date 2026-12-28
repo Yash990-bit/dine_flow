@@ -83,7 +83,7 @@ export default function AgentHistoryPage() {
             Agent Activity History
           </h1>
           <p className="text-sm text-muted-foreground">
-            Persisted LangGraph conversations and execution audit trail for{" "}
+            Past AI Assistant conversations and action history for{" "}
             {activeRestaurant.name}
           </p>
         </div>

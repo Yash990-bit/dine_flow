@@ -58,7 +58,10 @@ class ExtractionRepository:
         rows = list(
             (
                 await self.db.execute(
-                    base.options(selectinload(MenuExtractionJob.images))
+                    base.options(
+                        selectinload(MenuExtractionJob.images),
+                        selectinload(MenuExtractionJob.result),
+                    )
                     .order_by(MenuExtractionJob.created_at.desc())
                     .offset(offset)
                     .limit(limit)

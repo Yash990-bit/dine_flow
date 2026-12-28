@@ -208,7 +208,7 @@ export default function ApprovalDetailPage() {
             </CardTitle>
             <CardDescription>
               {canApprove
-                ? "Approving issues a one-time signed grant and executes the exact MCP write tool."
+                ? "Approving will immediately apply this proposed update to your live restaurant menu."
                 : "Only restaurant OWNERs or MANAGERs can approve or reject this request."}
             </CardDescription>
           </CardHeader>
