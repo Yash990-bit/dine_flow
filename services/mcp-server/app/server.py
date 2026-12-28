@@ -34,7 +34,13 @@ def create_mcp_server(
 
     transport_security = TransportSecuritySettings(
         enable_dns_rebinding_protection=True,
-        allowed_hosts=["localhost:*", "127.0.0.1:*", "mcp-server:*", "mcp.local"],
+        allowed_hosts=[
+            "localhost:*",
+            "127.0.0.1:*",
+            "mcp-server:*",
+            "mcp.local",
+            "*.onrender.com",
+        ],
         allowed_origins=cfg.mcp_allowed_origins,
     )
     mcp = FastMCP(

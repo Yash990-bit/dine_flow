@@ -113,13 +113,20 @@ export function AppShell({ auth, children }: AppShellProps) {
           <Link href="/dashboard" className="flex items-center gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/logo.png"
-              alt="DineFlow AI"
-              className="h-7 w-7 rounded-md object-cover"
+              src="/logo-mark.png"
+              alt=""
+              className="h-6 w-auto object-contain"
             />
             <div>
-              <p className="text-sm font-semibold tracking-tight">DineFlow AI</p>
-              <p className="text-xs text-muted-foreground">Restaurant OS</p>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/wordmark.png"
+                alt="DineFlow AI"
+                className="h-3.5 w-auto object-contain"
+              />
+              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                Restaurant OS
+              </p>
             </div>
           </Link>
           <button
