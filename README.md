@@ -6,7 +6,7 @@
 
 > Turn physical restaurant menus into verified live operations — built for restaurant owners and multi-location teams who want AI speed without unapproved menu changes.
 
-🔗 **[Live Demo](https://dine-flow-three-ruby.vercel.app/)** | 🎥 **[Video Walkthrough](https://github.com/Yash990-bit/dine_flow)**
+🔗 **[Live Demo](https://dine-flow-three-ruby.vercel.app/)**
 
 ## 🎯 The Problem & Solution
 * **The Problem:** Restaurant teams waste hours manually typing dishes and prices from printed menus or multi-page PDFs, and generic AI tools risk silently overwriting live menus with wrong prices or duplicate items.
