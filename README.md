@@ -6,7 +6,7 @@
 
 > Turn physical restaurant menus into verified live operations — built for restaurant owners and multi-location teams who want AI speed without unapproved menu changes.
 
-🔗 **[Live Demo](http://localhost:3000)** | 🎥 **[Video Walkthrough](https://github.com/Yash990-bit/dine_flow)**
+🔗 **[Live Demo](https://dine-flow-three-ruby.vercel.app/)** | 🎥 **[Video Walkthrough](https://github.com/Yash990-bit/dine_flow)**
 
 ## 🎯 The Problem & Solution
 * **The Problem:** Restaurant teams waste hours manually typing dishes and prices from printed menus or multi-page PDFs, and generic AI tools risk silently overwriting live menus with wrong prices or duplicate items.
@@ -55,4 +55,9 @@
    pnpm install --frozen-lockfile
    pnpm dev
    ```
-Open [http://localhost:3000](http://localhost:3000).
+
+## 🔮 Future Roadmap
+* **Streaming AI Responses (SSE):** Stream LangGraph assistant replies token-by-token in real time.
+* **POS & Delivery Sync:** Push approved menu updates directly to POS systems and delivery platforms.
+* **Multi-Language Menu Translation:** Auto-translate extracted dishes and descriptions for international diners.
+* **End-to-End Observability:** Add OpenTelemetry tracing across Next.js, FastAPI, ARQ workers, and the MCP server.
