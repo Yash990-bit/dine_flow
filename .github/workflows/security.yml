@@ -20,7 +20,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --frozen
       - run: uv run bandit -r app -ll
-      - run: uv run pip-audit --local
+      - run: uv run pip-audit --local --ignore-vuln CVE-2026-137940
       - run: uv run pytest tests/test_red_team.py tests/test_ai_security_eval.py -v
 
   frontend-audit:

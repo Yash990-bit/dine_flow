@@ -252,6 +252,40 @@ export function AppShell({ auth, children }: AppShellProps) {
           </header>
 
           <main className="flex-1 p-4 lg:p-8">{children}</main>
+
+          <footer className="border-t border-border/70 bg-card/75 px-4 py-4 lg:px-8">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
+              <div className="flex items-center gap-2.5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/logo-mark.png"
+                  alt=""
+                  className="h-4 w-auto object-contain"
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/wordmark.png"
+                  alt="DineFlow AI"
+                  className="h-3 w-auto object-contain"
+                />
+                <span className="hidden sm:inline">&middot; Restaurant OS</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-4">
+                <Link href="/dashboard" className="hover:text-foreground">
+                  Overview
+                </Link>
+                <Link href="/analytics" className="hover:text-foreground">
+                  Analytics
+                </Link>
+                <Link href="/menus/import" className="hover:text-foreground">
+                  AI Import
+                </Link>
+                <Link href="/assistant" className="hover:text-foreground">
+                  AI Assistant
+                </Link>
+              </div>
+            </div>
+          </footer>
         </div>
       </div>
     </div>
